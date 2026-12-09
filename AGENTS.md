@@ -28,6 +28,7 @@ Use npm and the tracked `package-lock.json`. Install dependencies with `npx expo
 
 ## Known pitfalls
 
+- Expo Router renders web screens in Node during static rendering. Guard browser-only APIs such as audio and wake locks at the screen boundary.
 - With SDK 58 typed routes, dynamic routes require object hrefs such as `{ pathname: '/workout/[id]', params: { id } }`. A `workouts/index.tsx` beside a dynamic route confused the generator, so keep the list at `src/app/workouts.tsx` and the builder at `src/app/workout/[id].tsx`.
 - Web keeps earlier stack screens mounted. Use `useId()` for SVG gradient and clip IDs so each instance has unique references.
 - On web, an absolutely positioned SVG paints above later static siblings. Give overlays an explicit `zIndex`.

@@ -9,6 +9,7 @@ import { BELL_ASPECT, KettlebellClock } from '@/components/KettlebellClock';
 import { StartButton } from '@/components/StartButton';
 import { useCueSettings } from '@/data/settings';
 import { errorMessage, getWorkout } from '@/data/workouts';
+import { useIsClient } from '@/hooks/useIsClient';
 import { font, palette as c, radius, size, space, timerSize } from '@/theme';
 import { coachLine } from '@/timer/coach';
 import { intervalPhases, phasesSeconds, type Phase } from '@/timer/phases';
@@ -32,6 +33,7 @@ const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 /** Loads what to run (a saved workout or the quick-timer params), then hands it to Run. */
 export default function Player() {
   const p = useLocalSearchParams();
+  if (!useIsClient()) return <SafeAreaView style={s.screen} />;
   const workoutId = typeof p.workout === 'string' ? p.workout : null;
   if (workoutId) return <SavedPlayer key={workoutId} workoutId={workoutId} />;
 

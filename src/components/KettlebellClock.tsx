@@ -375,28 +375,27 @@ export function KettlebellClock({
   const point = (d: number) =>
     `${FACE.x + RING_R * Math.sin((d * Math.PI) / 180)} ${FACE.y - RING_R * Math.cos((d * Math.PI) / 180)}`;
 
-  const bell = (color: string) =>
+  const bell = (color: string, coat: 'top' | 'under') =>
     svg(
       <>
         <Defs>
-          <RadialGradient
-            id={`${id}p${color.slice(1)}`}
-            cx="38%"
-            cy="32%"
-            r="72%"
-            fx="33%"
-            fy="26%"
-          >
-            <Stop offset="0" stopColor={mix(color, '#ffffff', 0.5)} />
-            <Stop offset="0.45" stopColor={color} />
-            <Stop offset="1" stopColor={mix(color, '#000000', 0.45)} />
+          <RadialGradient id={`${id}p${coat}`} cx="38%" cy="32%" r="72%" fx="33%" fy="26%">
+            <Stop offset="0" stopColor={mix(color, '#ffffff', 0.47)} />
+            <Stop offset="0.38" stopColor={color} />
+            <Stop offset="0.75" stopColor={mix(color, '#000000', 0.48)} />
+            <Stop offset="1" stopColor={mix(color, '#000000', 0.74)} />
           </RadialGradient>
-          <ClipPath id={`${id}base${color.slice(1)}`}>
+          <ClipPath id={`${id}base${coat}`}>
             <Rect x={0} y={0} width={W} height={BASE} />
           </ClipPath>
         </Defs>
-        <G clipPath={`url(#${id}base${color.slice(1)})`}>
-          <Circle cx={BELL.x} cy={BELL.y} r={BELL.r} fill={`url(#${id}p${color.slice(1)})`} />
+        <G clipPath={`url(#${id}base${coat})`}>
+          <Circle cx={BELL.x} cy={BELL.y} r={BELL.r} fill={`url(#${id}p${coat})`} />
+          <Path
+            d="M 153 226 Q 194 211 209 163 Q 205 206 166 224 Z"
+            fill={mix(color, '#ffffff', 0.87)}
+            opacity={0.9}
+          />
         </G>
         <Ellipse cx={BELL.x} cy={BASE} rx={44} ry={3.5} fill={mix(color, '#000000', 0.6)} />
         <Circle cx={FACE.x} cy={FACE.y} r={FACE.r + 3.5} fill={mix(color, '#000000', 0.35)} />
@@ -503,9 +502,16 @@ export function KettlebellClock({
                         ? 'M 76 292 Q 76 278 94 279 Q 108 280 108 292 Z'
                         : 'M 184 292 Q 184 278 166 279 Q 152 280 152 292 Z'
                     }
-                    fill="#ffffff"
+                    fill={mix(IRON, '#ffffff', 0.9)}
                     stroke={mix(c.text, '#ffffff', 0.7)}
                     strokeWidth={1.2}
+                  />
+                  <Path
+                    d={side === 'l' ? 'M 81 285 Q 84 281 90 281' : 'M 171 281 Q 176 281 179 285'}
+                    stroke="#ffffff"
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                    fill="none"
                   />
                   <Path
                     d={side === 'l' ? 'M 80 287 L 106 287' : 'M 180 287 L 154 287'}
@@ -537,9 +543,11 @@ export function KettlebellClock({
               {svg(
                 <>
                   <Defs>
-                    <LinearGradient id={`${id}iron`} x1="0" y1="0" x2="1" y2="1">
+                    <LinearGradient id={`${id}iron`} x1="0" y1="0" x2="85%" y2="100%">
                       <Stop offset="0" stopColor="#6b7385" />
-                      <Stop offset="0.5" stopColor="#3a404d" />
+                      <Stop offset="0.19" stopColor={mix(IRON_LIGHT, '#ffffff', 0.48)} />
+                      <Stop offset="0.36" stopColor={c.bg} />
+                      <Stop offset="0.76" stopColor="#3a404d" />
                       <Stop offset="1" stopColor="#1d2129" />
                     </LinearGradient>
                   </Defs>
@@ -552,10 +560,18 @@ export function KettlebellClock({
                     fill="none"
                   />
                   <Path
-                    d="M 80 68 C 81 16, 150 8, 166 24"
+                    d="M 80 61 C 80 26 116 10 146 20"
                     stroke="#ffffff"
-                    strokeOpacity={0.25}
-                    strokeWidth={3.5}
+                    strokeOpacity={0.96}
+                    strokeWidth={2.8}
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+                  <Path
+                    d="M 166 37 Q 173 45 174 57"
+                    stroke="#ffffff"
+                    strokeOpacity={0.32}
+                    strokeWidth={1.5}
                     strokeLinecap="round"
                     fill="none"
                   />
@@ -564,8 +580,8 @@ export function KettlebellClock({
             </View>
 
             {/* Painted bell, cross-fading between phase colours. */}
-            <View style={layer}>{bell(under)}</View>
-            <Animated.View style={[layer, { opacity: v.fade }]}>{bell(paint)}</Animated.View>
+            <View style={layer}>{bell(under, 'under')}</View>
+            <Animated.View style={[layer, { opacity: v.fade }]}>{bell(paint, 'top')}</Animated.View>
 
             {/* Shading, clock face and ring. */}
             <View style={layer}>
@@ -577,29 +593,42 @@ export function KettlebellClock({
                       <Stop offset="1" stopColor={mix(c.bg, c.text, 0.14)} />
                     </RadialGradient>
                     <RadialGradient id={`${id}spec`} cx="50%" cy="50%" r="50%">
-                      <Stop offset="0" stopColor="#ffffff" stopOpacity={0.8} />
+                      <Stop offset="0" stopColor="#ffffff" stopOpacity={0.72} />
                       <Stop offset="1" stopColor="#ffffff" stopOpacity={0} />
                     </RadialGradient>
                   </Defs>
                   <Ellipse cx={85} cy={116} rx={11} ry={4.5} fill="#000000" opacity={0.2} />
                   <Ellipse cx={175} cy={116} rx={11} ry={4.5} fill="#000000" opacity={0.2} />
                   <Path
-                    d={`M ${BELL.x + 72} ${BELL.y - 34} A ${BELL.r - 3} ${BELL.r - 3} 0 0 1 ${BELL.x + 34} ${BELL.y + 70}`}
-                    stroke="#ffffff"
-                    strokeOpacity={0.3}
-                    strokeWidth={2.5}
-                    fill="none"
-                    strokeLinecap="round"
-                  />
-                  <Ellipse
-                    cx={88}
-                    cy={104}
-                    rx={18}
-                    ry={9}
-                    transform="rotate(-38 88 104)"
+                    d="M 54 147 C 53 116 74 85 105 75 C 82 88 65 111 64 131 Q 60 156 54 166 Z"
                     fill={`url(#${id}spec)`}
                   />
+                  <Path
+                    d="M 53 147 A 78 78 0 0 1 94 81"
+                    stroke="#ffffff"
+                    strokeOpacity={0.38}
+                    strokeWidth={1.6}
+                    fill="none"
+                  />
+                  <Path
+                    d="M 63 124 Q 71 101 86 90 L 93 94 Q 78 106 69 126 Q 66 129 63 124 Z M 89 88 Q 105 75 128 73 Q 125 77 118 81 Q 105 85 96 92 Z"
+                    fill="#ffffff"
+                    opacity={0.9}
+                  />
+                  <Ellipse cx={64} cy={133} rx={2} ry={3.1} fill="#ffffff" opacity={0.75} />
                   <Circle cx={FACE.x} cy={FACE.y} r={FACE.r} fill={`url(#${id}well)`} />
+                  <Path
+                    d="M 86 177 A 44 44 0 0 1 165 151"
+                    stroke="#000000"
+                    strokeOpacity={0.16}
+                    strokeWidth={2}
+                    fill="none"
+                  />
+                  <Path
+                    d="M 98 166 C 104 149 127 139 145 149 Q 115 145 98 166 Z"
+                    fill="#ffffff"
+                    opacity={0.42}
+                  />
                   {Array.from({ length: 60 }, (_, i) => {
                     const r = FACE.r - 13,
                       a = (i * 6 * Math.PI) / 180,
@@ -753,9 +782,16 @@ export function KettlebellClock({
                         cx={sx - 18 * m}
                         cy={sy + 56}
                         r={10}
-                        fill="#ffffff"
+                        fill={mix(IRON, '#ffffff', 0.87)}
                         stroke={mix(c.text, '#ffffff', 0.65)}
                         strokeWidth={1.2}
+                      />
+                      <Ellipse
+                        cx={sx - 18 * m - 4}
+                        cy={sy + 50.5}
+                        rx={2.4}
+                        ry={1.3}
+                        fill="#ffffff"
                       />
                       <Path
                         d={`M ${sx - 18 * m - 4} ${sy + 52} Q ${sx - 18 * m} ${sy + 57} ${sx - 18 * m + 4} ${sy + 52}`}
