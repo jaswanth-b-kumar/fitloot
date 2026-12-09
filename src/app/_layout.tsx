@@ -13,7 +13,9 @@ void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
-    InterTight_600SemiBold, InterTight_700Bold, InterTight_800ExtraBold_Italic,
+    InterTight_600SemiBold,
+    InterTight_700Bold,
+    InterTight_800ExtraBold_Italic,
     BarlowCondensed_700Bold,
   });
 
@@ -24,7 +26,9 @@ export default function RootLayout() {
   if (!loaded && !error) return null;
   return (
     <>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.bg } }} />
+      <Stack
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.bg } }}
+      />
       <StatusBar style={palette.dark ? 'light' : 'dark'} />
     </>
   );

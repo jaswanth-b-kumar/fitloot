@@ -19,34 +19,91 @@ const paths = {
 } as const;
 export type IconName = keyof typeof paths;
 
-export function Icon({ name, color = c.text, size = 22 }: { name: IconName; color?: string; size?: number }) {
-  return <Svg width={size} height={size} viewBox="0 0 24 24">
-    <Path d={paths[name]} stroke={color} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-  </Svg>;
+export function Icon({
+  name,
+  color = c.text,
+  size = 22,
+}: {
+  name: IconName;
+  color?: string;
+  size?: number;
+}) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        d={paths[name]}
+        stroke={color}
+        strokeWidth={2.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
+    </Svg>
+  );
 }
 
 export function PlayGlyph({ color, size }: { color: string; size: number }) {
-  return <Svg width={size} height={size} viewBox="0 0 24 24">
-    <Path d="M7.5 4.5 L19.5 12 L7.5 19.5 Z" fill={color} stroke={color} strokeWidth={1.5} strokeLinejoin="round" />
-  </Svg>;
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        d="M7.5 4.5 L19.5 12 L7.5 19.5 Z"
+        fill={color}
+        stroke={color}
+        strokeWidth={1.5}
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
 }
 
 interface IconButtonProps {
-  icon: IconName; label: string; onPress(): void;
-  disabled?: boolean; size?: number; color?: string; style?: StyleProp<ViewStyle>;
+  icon: IconName;
+  label: string;
+  onPress(): void;
+  disabled?: boolean;
+  size?: number;
+  color?: string;
+  style?: StyleProp<ViewStyle>;
 }
 
 /** Soft raised circle that presses in; the hit area is always at least the 56px target. */
-export function IconButton({ icon, label, onPress, disabled = false, size = timerSize.target, color = c.accent, style }: IconButtonProps) {
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled}
-    hitSlop={Math.max(0, (timerSize.target - size) / 2)} onPress={onPress}
-    style={({ pressed }) => [s.button, { width: size, height: size }, pressed ? s.pressed : s.raised, disabled && s.disabled, style]}>
-    <Icon name={icon} color={color} size={Math.round(size * 0.42)} />
-  </Pressable>;
+export function IconButton({
+  icon,
+  label,
+  onPress,
+  disabled = false,
+  size = timerSize.target,
+  color = c.accent,
+  style,
+}: IconButtonProps) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      hitSlop={Math.max(0, (timerSize.target - size) / 2)}
+      onPress={onPress}
+      style={({ pressed }) => [
+        s.button,
+        { width: size, height: size },
+        pressed ? s.pressed : s.raised,
+        disabled && s.disabled,
+        style,
+      ]}
+    >
+      <Icon name={icon} color={color} size={Math.round(size * 0.42)} />
+    </Pressable>
+  );
 }
 
 const s = StyleSheet.create({
-  button: { alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: c.bg },
+  button: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.pill,
+    backgroundColor: c.bg,
+  },
   raised: { boxShadow: c.raised },
   pressed: { backgroundColor: c.surface, boxShadow: c.inset },
   disabled: { opacity: 0.4 },

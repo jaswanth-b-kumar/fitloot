@@ -5,7 +5,15 @@ import { AppState, Platform } from 'react-native';
 import type { CueSettings } from '@/data/settings';
 import type { PhaseKind } from './phases';
 
-interface Args { index: string; kind: PhaseKind; second: number | null; done: boolean; paused: boolean; settings: CueSettings; ready: boolean }
+interface Args {
+  index: string;
+  kind: PhaseKind;
+  second: number | null;
+  done: boolean;
+  paused: boolean;
+  settings: CueSettings;
+  ready: boolean;
+}
 
 /*
  * Sounds and haptics for a run:
@@ -26,7 +34,8 @@ export function useCues({ index, kind, second, done, paused, settings, ready }: 
     // Stay quiet while away and while the timer catches up on return.
     const onChange = (state: typeof AppState.currentState) => {
       if (state === 'background' || state === 'inactive') quietUntil.current = Infinity;
-      else if (state === 'active' && quietUntil.current === Infinity) quietUntil.current = Date.now() + 1000;
+      else if (state === 'active' && quietUntil.current === Infinity)
+        quietUntil.current = Date.now() + 1000;
     };
     onChange(AppState.currentState);
     const subscription = AppState.addEventListener('change', onChange);
@@ -35,9 +44,15 @@ export function useCues({ index, kind, second, done, paused, settings, ready }: 
 
   useEffect(() => {
     // Play over the user's music instead of stopping it; still audible with the ringer muted on iOS.
-    void setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'mixWithOthers', shouldPlayInBackground: false }).catch(() => undefined);
+    void setAudioModeAsync({
+      playsInSilentMode: true,
+      interruptionMode: 'mixWithOthers',
+      shouldPlayInBackground: false,
+    }).catch(() => undefined);
   }, []);
-  useEffect(() => { tick.volume = 0.35; }, [tick]);
+  useEffect(() => {
+    tick.volume = 0.35;
+  }, [tick]);
 
   useEffect(() => {
     if (!ready) return;
@@ -50,20 +65,28 @@ export function useCues({ index, kind, second, done, paused, settings, ready }: 
       player.play();
     };
     const buzz = (style: Haptics.ImpactFeedbackStyle) => {
-      if (settings.vibration && Platform.OS !== 'web') void Haptics.impactAsync(style).catch(() => undefined);
+      if (settings.vibration && Platform.OS !== 'web')
+        void Haptics.impactAsync(style).catch(() => undefined);
     };
 
     if (done) {
       if (!prev?.done) {
         play(finish);
-        if (settings.vibration && Platform.OS !== 'web') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
+        if (settings.vibration && Platform.OS !== 'web')
+          void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(
+            () => undefined,
+          );
       }
     } else if (!prev || prev.index !== index || prev.done) {
       play(kind === 'work' ? work : rest);
-      buzz(kind === 'work' ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Medium);
+      buzz(
+        kind === 'work' ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Medium,
+      );
     } else if (second !== null && prev.second !== null && second < prev.second) {
-      if (second >= 1 && second <= 3) { play(count); buzz(Haptics.ImpactFeedbackStyle.Light); }
-      else if (settings.ticks) play(tick);
+      if (second >= 1 && second <= 3) {
+        play(count);
+        buzz(Haptics.ImpactFeedbackStyle.Light);
+      } else if (settings.ticks) play(tick);
     }
   }, [index, kind, second, done, paused, settings, ready, tick, count, work, rest, finish]);
 }

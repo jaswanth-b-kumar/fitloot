@@ -1,6 +1,15 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import {
+  Keyboard,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BlockCard } from '@/components/BlockCard';
 import { BottomFade } from '@/components/BottomFade';
@@ -30,34 +39,47 @@ export default function WorkoutBuilder() {
 
   useEffect(() => {
     let live = true;
-    (id === 'new' ? Promise.resolve(newWorkout()) : getWorkout(id)).then(found => {
-      if (!live) return;
-      if (found) setWorkout(found); else setError('This workout no longer exists.');
-    }, e => { if (live) setError(errorMessage(e)); });
-    return () => { live = false; };
+    (id === 'new' ? Promise.resolve(newWorkout()) : getWorkout(id)).then(
+      (found) => {
+        if (!live) return;
+        if (found) setWorkout(found);
+        else setError('This workout no longer exists.');
+      },
+      (e) => {
+        if (live) setError(errorMessage(e));
+      },
+    );
+    return () => {
+      live = false;
+    };
   }, [id]);
 
   useEffect(() => {
-    if (workout && edited.current) saveWorkout(workout).catch(e => setError(errorMessage(e)));
+    if (workout && edited.current) saveWorkout(workout).catch((e) => setError(errorMessage(e)));
   }, [workout]);
 
   function change(update: (current: Workout) => Workout) {
     edited.current = true;
     setConfirming(false);
-    setWorkout(current => current && update(current));
+    setWorkout((current) => current && update(current));
   }
-  const setBlock = (block: Block) => change(w => ({ ...w, blocks: w.blocks.map(b => b.id === block.id ? block : b) }));
-  const move = (index: number, direction: 1 | -1) => change(w => {
-    const blocks = [...w.blocks];
-    [blocks[index], blocks[index + direction]] = [blocks[index + direction], blocks[index]];
-    return { ...w, blocks };
-  });
+  const setBlock = (block: Block) =>
+    change((w) => ({ ...w, blocks: w.blocks.map((b) => (b.id === block.id ? block : b)) }));
+  const move = (index: number, direction: 1 | -1) =>
+    change((w) => {
+      const blocks = [...w.blocks];
+      [blocks[index], blocks[index + direction]] = [blocks[index + direction], blocks[index]];
+      return { ...w, blocks };
+    });
   function add(kind: BlockKind) {
     const block = newBlock(kind);
-    change(w => {
+    change((w) => {
       const blocks = [...w.blocks];
       // New blocks go before a closing cool-down so the order stays natural.
-      const at = kind !== 'cooldown' && blocks.at(-1)?.kind === 'cooldown' ? blocks.length - 1 : blocks.length;
+      const at =
+        kind !== 'cooldown' && blocks.at(-1)?.kind === 'cooldown'
+          ? blocks.length - 1
+          : blocks.length;
       blocks.splice(at, 0, block);
       return { ...w, blocks };
     });
@@ -69,53 +91,117 @@ export default function WorkoutBuilder() {
     try {
       await saveWorkout(workout);
       router.push({ pathname: '/player', params: { workout: workout.id } });
-    } catch (e) { setError(errorMessage(e)); }
+    } catch (e) {
+      setError(errorMessage(e));
+    }
   }
   async function remove() {
     if (!workout) return;
-    if (!confirming) { setConfirming(true); return; }
+    if (!confirming) {
+      setConfirming(true);
+      return;
+    }
     try {
       await removeWorkout(workout.id);
       router.back();
-    } catch (e) { setError(errorMessage(e)); }
+    } catch (e) {
+      setError(errorMessage(e));
+    }
   }
-  const back = () => router.canGoBack() ? router.back() : router.replace('/workouts');
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/workouts'));
 
-  return <SafeAreaView style={s.screen}>
-    <View style={s.frame}>
-      <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
-        <View style={s.header}>
-          <IconButton icon="back" label="Back to workouts" color={c.text} onPress={back} />
-          {workout && <TextInput accessibilityLabel="Workout name" value={workout.name} maxLength={40} style={s.name}
-            onChangeText={name => change(w => ({ ...w, name }))}
-            onBlur={() => { if (!workout.name.trim()) change(w => ({ ...w, name: 'Untitled workout' })); }} />}
-        </View>
-        {error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
-        {workout && <>
-          <KettlebellClock size={Math.min(timerSize.builderRing, width * 0.55)} phases={workoutPhases(workout)}
-            time={(workoutPhases(workout).some(p => !p.timed) ? '~' : '') + clock(phasesSeconds(workoutPhases(workout)))}
-            caption={`${workout.blocks.length} ${workout.blocks.length === 1 ? 'block' : 'blocks'}`} />
-          {workout.blocks.length === 0 && <Text style={s.hint}>Add blocks below to build your workout.</Text>}
-          {workout.blocks.map((block, index) => <BlockCard key={block.id} block={block} open={open === block.id}
-            first={index === 0} last={index === workout.blocks.length - 1}
-            onToggle={() => setOpen(open === block.id ? null : block.id)} onChange={setBlock}
-            onMove={direction => move(index, direction)}
-            onRemove={() => change(w => ({ ...w, blocks: w.blocks.filter(b => b.id !== block.id) }))} />)}
-          <View style={s.add}>
-            <Text style={s.addLabel}>Add block</Text>
-            <View style={s.line}>{kinds.map(kind =>
-              <Choice key={kind} kind="chip" label={`+ ${blockLabels[kind]}`} selected={false} onPress={() => add(kind)} />)}
-            </View>
+  return (
+    <SafeAreaView style={s.screen}>
+      <View style={s.frame}>
+        <ScrollView
+          automaticallyAdjustKeyboardInsets
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={s.content}
+        >
+          <View style={s.header}>
+            <IconButton icon="back" label="Back to workouts" color={c.text} onPress={back} />
+            {workout && (
+              <TextInput
+                accessibilityLabel="Workout name"
+                value={workout.name}
+                maxLength={40}
+                style={s.name}
+                onChangeText={(name) => change((w) => ({ ...w, name }))}
+                onBlur={() => {
+                  if (!workout.name.trim()) change((w) => ({ ...w, name: 'Untitled workout' }));
+                }}
+              />
+            )}
           </View>
-          {id !== 'new' || edited.current ? <Pressable accessibilityRole="button" onPress={remove} style={[s.delete, confirming && s.deleteConfirm]}>
-            <Text style={[s.deleteText, confirming && s.deleteTextConfirm]}>{confirming ? 'Tap again to delete this workout' : 'Delete workout'}</Text>
-          </Pressable> : null}
-        </>}
-      </ScrollView>
-      <BottomFade height={timerSize.start + 3 * space.md} />
-      {workout && workout.blocks.length > 0 && <StartButton label={`Start ${workout.name}`} onPress={start} style={s.start} />}
-    </View>
-  </SafeAreaView>;
+          {error && (
+            <Text accessibilityRole="alert" style={s.error}>
+              {error}
+            </Text>
+          )}
+          {workout && (
+            <>
+              <KettlebellClock
+                size={Math.min(timerSize.builderRing, width * 0.55)}
+                phases={workoutPhases(workout)}
+                time={
+                  (workoutPhases(workout).some((p) => !p.timed) ? '~' : '') +
+                  clock(phasesSeconds(workoutPhases(workout)))
+                }
+                caption={`${workout.blocks.length} ${workout.blocks.length === 1 ? 'block' : 'blocks'}`}
+              />
+              {workout.blocks.length === 0 && (
+                <Text style={s.hint}>Add blocks below to build your workout.</Text>
+              )}
+              {workout.blocks.map((block, index) => (
+                <BlockCard
+                  key={block.id}
+                  block={block}
+                  open={open === block.id}
+                  first={index === 0}
+                  last={index === workout.blocks.length - 1}
+                  onToggle={() => setOpen(open === block.id ? null : block.id)}
+                  onChange={setBlock}
+                  onMove={(direction) => move(index, direction)}
+                  onRemove={() =>
+                    change((w) => ({ ...w, blocks: w.blocks.filter((b) => b.id !== block.id) }))
+                  }
+                />
+              ))}
+              <View style={s.add}>
+                <Text style={s.addLabel}>Add block</Text>
+                <View style={s.line}>
+                  {kinds.map((kind) => (
+                    <Choice
+                      key={kind}
+                      kind="chip"
+                      label={`+ ${blockLabels[kind]}`}
+                      selected={false}
+                      onPress={() => add(kind)}
+                    />
+                  ))}
+                </View>
+              </View>
+              {id !== 'new' || edited.current ? (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={remove}
+                  style={[s.delete, confirming && s.deleteConfirm]}
+                >
+                  <Text style={[s.deleteText, confirming && s.deleteTextConfirm]}>
+                    {confirming ? 'Tap again to delete this workout' : 'Delete workout'}
+                  </Text>
+                </Pressable>
+              ) : null}
+            </>
+          )}
+        </ScrollView>
+        <BottomFade height={timerSize.start + 3 * space.md} />
+        {workout && workout.blocks.length > 0 && (
+          <StartButton label={`Start ${workout.name}`} onPress={start} style={s.start} />
+        )}
+      </View>
+    </SafeAreaView>
+  );
 }
 
 const s = StyleSheet.create({
@@ -123,13 +209,32 @@ const s = StyleSheet.create({
   frame: { flex: 1, width: '100%', maxWidth: timerSize.cap, alignSelf: 'center' },
   content: { padding: space.md, gap: space.lg, paddingBottom: timerSize.start + 3 * space.lg },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  name: { flex: 1, minHeight: timerSize.target, fontFamily: font.heading, fontSize: 28, color: c.text, padding: 0 },
+  name: {
+    flex: 1,
+    minHeight: timerSize.target,
+    fontFamily: font.heading,
+    fontSize: 28,
+    color: c.text,
+    padding: 0,
+  },
   error: { fontFamily: font.semi, fontSize: size.tab, color: c.danger },
   hint: { textAlign: 'center', fontFamily: font.semi, fontSize: size.tab, color: c.textMuted },
   add: { gap: space.sm, alignItems: 'center' },
-  addLabel: { fontFamily: font.semi, fontSize: size.caption, color: c.textMuted, textTransform: 'uppercase', letterSpacing: 1 },
+  addLabel: {
+    fontFamily: font.semi,
+    fontSize: size.caption,
+    color: c.textMuted,
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+  },
   line: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: space.sm },
-  delete: { alignSelf: 'center', minHeight: timerSize.target, justifyContent: 'center', paddingHorizontal: space.lg, borderRadius: radius.pill },
+  delete: {
+    alignSelf: 'center',
+    minHeight: timerSize.target,
+    justifyContent: 'center',
+    paddingHorizontal: space.lg,
+    borderRadius: radius.pill,
+  },
   deleteConfirm: { backgroundColor: c.danger },
   deleteText: { fontFamily: font.semi, fontSize: size.tab, color: c.danger },
   deleteTextConfirm: { color: c.onAccent },
