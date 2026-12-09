@@ -1,28 +1,34 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Keyboard, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BottomFade } from '@/components/BottomFade';
 import { Choice } from '@/components/Choice';
 import { Icon } from '@/components/Icon';
-import { PresetPicker } from '@/components/PresetPicker';
+import { ActivityPicker } from '@/components/ActivityPicker';
 import { StartButton } from '@/components/StartButton';
 import { KettlebellClock } from '@/components/KettlebellClock';
 import { ValueRow } from '@/components/ValueRow';
+import { usePinnedActivities } from '@/data/pinned';
 import { font, palette as c, radius, size, space, timerSize } from '@/theme';
 import { intervalPhases } from '@/timer/phases';
 import { clock, timerCaption, totalSeconds } from '@/timer/total';
 import { useTimer } from '@/timer/useTimer';
 
 export default function HomeScreen() {
-  const { config, preset, custom, select, edit } = useTimer();
+  const { config, activity, option, action, select, edit } = useTimer();
+  const { pinned } = usePinnedActivities();
+  // Home always shows one of the top activities; if the current one is removed from the top, switch.
+  useEffect(() => {
+    if (pinned.length && !pinned.includes(activity)) select(pinned[0]);
+  }, [pinned, activity]); // eslint-disable-line react-hooks/exhaustive-deps
   const [width, setWidth] = useState(0);
   const { height } = useWindowDimensions();
   const compact = height < timerSize.compactBelow;
   const diameter = Math.max(timerSize.ringMin, Math.min(width * timerSize.ringRatio, timerSize.ring, height * timerSize.ringHeightRatio));
   function start() {
     Keyboard.dismiss();
-    router.push({ pathname: '/player', params: { ...config, warmup: String(config.warmup), finalRest: String(config.finalRest) } });
+    router.push({ pathname: '/player', params: { ...config, activity, warmup: String(config.warmup), finalRest: String(config.finalRest) } });
   }
   return <SafeAreaView style={s.screen}>
     <View style={s.frame}>
@@ -35,11 +41,11 @@ export default function HomeScreen() {
             <Text style={s.workoutsText}>Workouts</Text>
           </Pressable>
         </View>
-        <PresetPicker preset={preset} custom={custom} work={config.work} onSelect={select} />
-        {width > 0 && <KettlebellClock size={diameter} phases={intervalPhases(config)} time={clock(totalSeconds(config))} caption={timerCaption(config)} />}
+        <ActivityPicker activity={activity} option={option} onSelect={select} />
+        {width > 0 && <KettlebellClock size={diameter} phases={intervalPhases(config, action)} time={clock(totalSeconds(config))} caption={timerCaption(config)} />}
         <View>
-          <ValueRow compact={compact} label="Work" value={config.work} min={5} onChange={work => edit({ work })} />
-          {preset !== 'EMOM' && <ValueRow compact={compact} label="Rest" value={config.rest} min={0} onChange={rest => edit({ rest })} />}
+          <ValueRow compact={compact} label={action === 'Work' || action === 'Round' || action === 'Minute' ? 'Work' : action} value={config.work} min={5} onChange={work => edit({ work })} />
+          {activity !== 'EMOM' && <ValueRow compact={compact} label="Rest" value={config.rest} min={0} onChange={rest => edit({ rest })} />}
           <ValueRow compact={compact} count label="Rounds" value={config.rounds} min={1} onChange={rounds => edit({ rounds })} />
         </View>
         <View style={s.line}>

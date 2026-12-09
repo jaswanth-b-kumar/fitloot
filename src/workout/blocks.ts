@@ -1,5 +1,5 @@
 import { randomUUID } from 'expo-crypto';
-import { presets } from '@/timer/presets';
+import { configFor } from '@/timer/presets';
 import type { TimerConfig } from '@/timer/types';
 import type { Block, BlockKind, Workout } from './types';
 
@@ -13,7 +13,7 @@ export function newBlock(kind: BlockKind): Block {
   switch (kind) {
     case 'warmup':
     case 'cooldown': return { id, kind, seconds: 300 };
-    case 'interval': return { id, kind, preset: 'Tabata', timer: inWorkout(presets.Tabata), sets: 4, setRest: 60 };
+    case 'interval': return { id, kind, preset: 'HIIT', option: 0, timer: inWorkout(configFor('HIIT')), sets: 4, setRest: 60 };
     case 'strength': return { id, kind, exercise: '', sets: 4, reps: 10, rest: 90 };
   }
 }

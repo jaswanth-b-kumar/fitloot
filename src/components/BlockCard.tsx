@@ -1,13 +1,13 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { font, palette as c, size, space, timerSize } from '@/theme';
-import { presets } from '@/timer/presets';
+import { configFor } from '@/timer/presets';
 import { phasesSeconds } from '@/timer/phases';
 import { clock } from '@/timer/total';
 import { inWorkout } from '@/workout/blocks';
 import { blockPhases, blockTitle } from '@/workout/phases';
 import type { Block } from '@/workout/types';
 import { IconButton } from './Icon';
-import { PresetPicker } from './PresetPicker';
+import { ActivityPicker } from './ActivityPicker';
 import { ValueRow } from './ValueRow';
 
 const stripe: Record<Block['kind'], string> = { warmup: c.prepare, cooldown: c.prepare, interval: c.work, strength: c.rest };
@@ -51,10 +51,10 @@ function editor(block: Block, onChange: (block: Block) => void) {
     case 'cooldown':
       return <ValueRow label="Duration" value={block.seconds} min={30} max={3600} step={30} onChange={seconds => onChange({ ...block, seconds })} />;
     case 'interval': {
-      const timer = (patch: Partial<typeof block.timer>) => onChange({ ...block, preset: null, timer: { ...block.timer, ...patch } });
+      const timer = (patch: Partial<typeof block.timer>) => onChange({ ...block, option: null, timer: { ...block.timer, ...patch } });
       return <>
-        <PresetPicker preset={block.preset} custom={block.preset === null} work={block.timer.work}
-          onSelect={(name, variant) => onChange({ ...block, preset: name, timer: inWorkout({ ...presets[name], ...variant }) })} />
+        <ActivityPicker activity={block.preset} option={block.option ?? null}
+          onSelect={(activity, option) => onChange({ ...block, preset: activity, option, timer: inWorkout(configFor(activity, option)) })} />
         <View>
           <ValueRow label="Work" value={block.timer.work} min={5} onChange={work => timer({ work })} />
           {block.preset !== 'EMOM' && <ValueRow label="Rest" value={block.timer.rest} min={0} onChange={rest => timer({ rest })} />}

@@ -2,7 +2,11 @@ import type { TimerConfig } from './types';
 
 export type PhaseKind = 'prepare' | 'work' | 'rest';
 /** One step of a run. Untimed steps (strength sets) end on a tap; `seconds` is then an estimate. */
-export interface Phase { kind: PhaseKind; label: string; seconds: number; timed: boolean }
+export interface Phase {
+  kind: PhaseKind; label: string; seconds: number; timed: boolean;
+  /** Which exercise (workout block) the step belongs to; absent for a quick timer. */
+  group?: number;
+}
 
 export function intervalPhases(t: TimerConfig, label = 'Work'): Phase[] {
   const out: Phase[] = [];
