@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Keyboard, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { PIN_LIMIT, usePinnedActivities } from '@/data/pinned';
-import { font, palette as c, radius, size, space, timerSize } from '@/theme';
+import { font, radius, size, space, timerSize, makeStyles, usePalette } from '@/theme';
 import { activities, activityNames, type Activity } from '@/timer/presets';
 import { clock } from '@/timer/total';
 import { Icon } from './Icon';
@@ -30,6 +30,8 @@ export function ActivityPicker({
   /** Shows a leading "Workouts" tab, which isn't one of the pinned activities. */
   onWorkouts?(): void;
 }) {
+  const c = usePalette();
+  const s = useStyles();
   const { pinned, full, pin, unpin } = usePinnedActivities();
   const [editing, setEditing] = useState(false);
   const choose = (name: Activity, i = 0) => {
@@ -154,6 +156,7 @@ export function IntervalOptions({
   /** Keep full-size cards in a column (tablets have the room). */
   large?: boolean;
 }) {
+  const s = useStyles();
   const compact = layout === 'column' && !large;
   const options = activity ? activities[activity].options : [];
   const cards = (
@@ -212,84 +215,86 @@ export function IntervalOptions({
   return <View style={layout === 'column' ? s.column : s.grid}>{cards}</View>;
 }
 
-const s = StyleSheet.create({
-  group: { gap: space.sm },
-  column: { gap: 6, padding: space.xs },
-  // Compact list item: 44pt touch target, name over a high-contrast timing line.
-  columnOption: { minHeight: 44, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14 },
-  columnName: { fontFamily: font.bold, fontSize: 13, lineHeight: 16 },
-  columnTiming: {
-    fontSize: 10.5,
-    lineHeight: 13,
-    color: c.text,
-    opacity: 0.62,
-    fontVariant: ['tabular-nums'],
-  },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, padding: space.xs },
-  gridOption: { flexBasis: '47%', flexGrow: 1 },
-  bar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.xs,
-    height: timerSize.target,
-    borderRadius: radius.pill,
-    backgroundColor: c.bg,
-    boxShadow: c.raised,
-    padding: space.xs,
-  },
-  tabs: { flex: 1, flexDirection: 'row', height: '100%' },
-  // The app's main destination gets a little more room.
-  mine: { paddingHorizontal: 8 },
-  // Tabs size to their label and share the leftover width, so no label gets cut off.
-  tab: {
-    flexGrow: 1,
-    flexShrink: 0,
-    flexBasis: 'auto',
-    paddingHorizontal: 4,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: radius.pill,
-  },
-  tabText: { fontFamily: font.semi, fontSize: 13, color: c.textMuted },
-  textOn: { fontFamily: font.bold, color: c.accent },
-  edit: {
-    width: 36,
-    height: '100%',
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  on: { backgroundColor: c.surface, boxShadow: c.inset },
-  off: { backgroundColor: c.bg, boxShadow: c.raised },
-  disabled: { opacity: 0.45 },
-  panel: {
-    gap: space.sm,
-    padding: space.md,
-    borderRadius: 22,
-    backgroundColor: c.bg,
-    boxShadow: c.raised,
-  },
-  panelTitle: { fontFamily: font.semi, fontSize: size.caption, color: c.textMuted },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  pill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    minHeight: timerSize.chip,
-    paddingHorizontal: space.md,
-    borderRadius: radius.pill,
-  },
-  pillText: { fontFamily: font.semi, fontSize: size.tab, color: c.text },
-  empty: { borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.divider },
-  emptyText: { fontFamily: font.semi, fontSize: size.tab, color: c.textMuted },
-  options: { gap: space.sm, paddingHorizontal: space.xs, paddingVertical: space.xs },
-  option: {
-    minHeight: timerSize.target,
-    paddingHorizontal: space.md,
-    paddingVertical: 6,
-    borderRadius: 18,
-    justifyContent: 'center',
-  },
-  optionName: { fontFamily: font.semi, fontSize: size.tab, color: c.text },
-  optionTiming: { fontFamily: font.semi, fontSize: 11, color: c.textMuted },
-});
+const useStyles = makeStyles((c) =>
+  StyleSheet.create({
+    group: { gap: space.sm },
+    column: { gap: 6, padding: space.xs },
+    // Compact list item: 44pt touch target, name over a high-contrast timing line.
+    columnOption: { minHeight: 44, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14 },
+    columnName: { fontFamily: font.bold, fontSize: 13, lineHeight: 16 },
+    columnTiming: {
+      fontSize: 10.5,
+      lineHeight: 13,
+      color: c.text,
+      opacity: 0.62,
+      fontVariant: ['tabular-nums'],
+    },
+    grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, padding: space.xs },
+    gridOption: { flexBasis: '47%', flexGrow: 1 },
+    bar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space.xs,
+      height: timerSize.target,
+      borderRadius: radius.pill,
+      backgroundColor: c.bg,
+      boxShadow: c.raised,
+      padding: space.xs,
+    },
+    tabs: { flex: 1, flexDirection: 'row', height: '100%' },
+    // The app's main destination gets a little more room.
+    mine: { paddingHorizontal: 8 },
+    // Tabs size to their label and share the leftover width, so no label gets cut off.
+    tab: {
+      flexGrow: 1,
+      flexShrink: 0,
+      flexBasis: 'auto',
+      paddingHorizontal: 4,
+      justifyContent: 'center',
+      alignItems: 'center',
+      borderRadius: radius.pill,
+    },
+    tabText: { fontFamily: font.semi, fontSize: 13, color: c.textMuted },
+    textOn: { fontFamily: font.bold, color: c.accent },
+    edit: {
+      width: 36,
+      height: '100%',
+      borderRadius: radius.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    on: { backgroundColor: c.surface, boxShadow: c.inset },
+    off: { backgroundColor: c.bg, boxShadow: c.raised },
+    disabled: { opacity: 0.45 },
+    panel: {
+      gap: space.sm,
+      padding: space.md,
+      borderRadius: 22,
+      backgroundColor: c.bg,
+      boxShadow: c.raised,
+    },
+    panelTitle: { fontFamily: font.semi, fontSize: size.caption, color: c.textMuted },
+    wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+    pill: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      minHeight: timerSize.chip,
+      paddingHorizontal: space.md,
+      borderRadius: radius.pill,
+    },
+    pillText: { fontFamily: font.semi, fontSize: size.tab, color: c.text },
+    empty: { borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.divider },
+    emptyText: { fontFamily: font.semi, fontSize: size.tab, color: c.textMuted },
+    options: { gap: space.sm, paddingHorizontal: space.xs, paddingVertical: space.xs },
+    option: {
+      minHeight: timerSize.target,
+      paddingHorizontal: space.md,
+      paddingVertical: 6,
+      borderRadius: 18,
+      justifyContent: 'center',
+    },
+    optionName: { fontFamily: font.semi, fontSize: size.tab, color: c.text },
+    optionTiming: { fontFamily: font.semi, fontSize: 11, color: c.textMuted },
+  }),
+);

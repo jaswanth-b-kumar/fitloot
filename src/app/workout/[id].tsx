@@ -18,7 +18,7 @@ import { IconButton } from '@/components/Icon';
 import { StartButton } from '@/components/StartButton';
 import { KettlebellClock } from '@/components/KettlebellClock';
 import { errorMessage, getWorkout, removeWorkout, saveWorkout } from '@/data/workouts';
-import { font, palette as c, radius, size, space, timerSize } from '@/theme';
+import { font, radius, size, space, timerSize, makeStyles, usePalette } from '@/theme';
 import { blockLabels, newBlock, newWorkout } from '@/workout/blocks';
 import { workoutPhases } from '@/workout/phases';
 import { phasesSeconds } from '@/timer/phases';
@@ -28,6 +28,8 @@ import type { Block, BlockKind, Workout } from '@/workout/types';
 const kinds: BlockKind[] = ['warmup', 'interval', 'strength', 'cooldown'];
 
 export default function WorkoutBuilder() {
+  const c = usePalette();
+  const s = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [workout, setWorkout] = useState<Workout | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -206,39 +208,41 @@ export default function WorkoutBuilder() {
   );
 }
 
-const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: c.bg },
-  frame: { flex: 1, width: '100%', maxWidth: timerSize.cap, alignSelf: 'center' },
-  content: { padding: space.md, gap: space.lg, paddingBottom: timerSize.start + 3 * space.lg },
-  header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  name: {
-    flex: 1,
-    minHeight: timerSize.target,
-    fontFamily: font.heading,
-    fontSize: 28,
-    color: c.text,
-    padding: 0,
-  },
-  error: { fontFamily: font.semi, fontSize: size.tab, color: c.danger },
-  hint: { textAlign: 'center', fontFamily: font.semi, fontSize: size.tab, color: c.textMuted },
-  add: { gap: space.sm, alignItems: 'center' },
-  addLabel: {
-    fontFamily: font.semi,
-    fontSize: size.caption,
-    color: c.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-  },
-  line: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: space.sm },
-  delete: {
-    alignSelf: 'center',
-    minHeight: timerSize.target,
-    justifyContent: 'center',
-    paddingHorizontal: space.lg,
-    borderRadius: radius.pill,
-  },
-  deleteConfirm: { backgroundColor: c.danger },
-  deleteText: { fontFamily: font.semi, fontSize: size.tab, color: c.danger },
-  deleteTextConfirm: { color: c.onAccent },
-  start: { position: 'absolute', alignSelf: 'center', bottom: space.md },
-});
+const useStyles = makeStyles((c) =>
+  StyleSheet.create({
+    screen: { flex: 1, backgroundColor: c.bg },
+    frame: { flex: 1, width: '100%', maxWidth: timerSize.cap, alignSelf: 'center' },
+    content: { padding: space.md, gap: space.lg, paddingBottom: timerSize.start + 3 * space.lg },
+    header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+    name: {
+      flex: 1,
+      minHeight: timerSize.target,
+      fontFamily: font.heading,
+      fontSize: 28,
+      color: c.text,
+      padding: 0,
+    },
+    error: { fontFamily: font.semi, fontSize: size.tab, color: c.danger },
+    hint: { textAlign: 'center', fontFamily: font.semi, fontSize: size.tab, color: c.textMuted },
+    add: { gap: space.sm, alignItems: 'center' },
+    addLabel: {
+      fontFamily: font.semi,
+      fontSize: size.caption,
+      color: c.textMuted,
+      textTransform: 'uppercase',
+      letterSpacing: 1,
+    },
+    line: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: space.sm },
+    delete: {
+      alignSelf: 'center',
+      minHeight: timerSize.target,
+      justifyContent: 'center',
+      paddingHorizontal: space.lg,
+      borderRadius: radius.pill,
+    },
+    deleteConfirm: { backgroundColor: c.danger },
+    deleteText: { fontFamily: font.semi, fontSize: size.tab, color: c.danger },
+    deleteTextConfirm: { color: c.onAccent },
+    start: { position: 'absolute', alignSelf: 'center', bottom: space.md },
+  }),
+);

@@ -2,7 +2,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { errorMessage, listWorkouts, saveWorkout } from '@/data/workouts';
-import { font, palette as c, radius, size, space, timerSize } from '@/theme';
+import { font, radius, size, space, timerSize, makeStyles, usePalette } from '@/theme';
 import { phasesSeconds } from '@/timer/phases';
 import { clock } from '@/timer/total';
 import { workoutPhases } from '@/workout/phases';
@@ -21,6 +21,8 @@ const create = () => router.push({ pathname: '/workout/[id]', params: { id: 'new
 
 /** The user's own workouts: build one, edit one, or start one. Reloads whenever Home is focused. */
 export function WorkoutList() {
+  const c = usePalette();
+  const s = useStyles();
   const [workouts, setWorkouts] = useState<Workout[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -192,84 +194,86 @@ export function WorkoutList() {
   );
 }
 
-const s = StyleSheet.create({
-  list: { gap: space.md },
-  actions: { flexDirection: 'row', gap: space.md },
-  action: {
-    flex: 1,
-    gap: 2,
-    padding: space.md,
-    borderRadius: timerSize.card,
-    backgroundColor: c.bg,
-    boxShadow: c.raised,
-  },
-  actionIcon: {
-    width: timerSize.small - 4,
-    height: timerSize.small - 4,
-    marginBottom: space.sm,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: c.surface,
-    boxShadow: c.inset,
-  },
-  primaryIcon: { backgroundColor: c.accent, boxShadow: c.raised },
-  actionTitle: { fontFamily: font.heading, fontSize: 20, color: c.text },
-  actionHint: { fontFamily: font.semi, fontSize: size.caption, color: c.textMuted },
-  templateLink: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    alignSelf: 'center',
-    marginTop: -space.xs,
-  },
-  templateText: { fontFamily: font.bold, fontSize: size.caption, color: c.accent },
-  notice: {
-    gap: 4,
-    padding: space.md,
-    borderRadius: 18,
-    backgroundColor: c.surface,
-    boxShadow: c.inset,
-  },
-  noticeError: { borderWidth: 1, borderColor: c.danger },
-  noticeHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  noticeText: { flex: 1, fontFamily: font.bold, fontSize: size.tab, color: c.text },
-  noticeDetail: {
-    fontFamily: font.semi,
-    fontSize: size.caption,
-    color: c.textMuted,
-    lineHeight: 17,
-  },
-  pressed: { backgroundColor: c.surface, boxShadow: c.inset },
-  error: { fontFamily: font.semi, fontSize: size.tab, color: c.danger },
-  section: {
-    marginTop: space.xs,
-    fontFamily: font.bold,
-    fontSize: size.caption,
-    color: c.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-  },
-  emptyText: {
-    fontFamily: font.semi,
-    fontSize: size.tab,
-    color: c.textMuted,
-    lineHeight: 20,
-    textAlign: 'center',
-    paddingVertical: space.lg,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    paddingVertical: space.sm,
-    paddingLeft: space.md,
-    paddingRight: space.sm,
-    borderRadius: timerSize.card,
-    backgroundColor: c.bg,
-    boxShadow: c.raised,
-  },
-  rowText: { flex: 1, minHeight: timerSize.small, justifyContent: 'center' },
-  name: { fontFamily: font.heading, fontSize: 22, color: c.text },
-  meta: { fontFamily: font.semi, fontSize: size.caption, color: c.textMuted },
-});
+const useStyles = makeStyles((c) =>
+  StyleSheet.create({
+    list: { gap: space.md },
+    actions: { flexDirection: 'row', gap: space.md },
+    action: {
+      flex: 1,
+      gap: 2,
+      padding: space.md,
+      borderRadius: timerSize.card,
+      backgroundColor: c.bg,
+      boxShadow: c.raised,
+    },
+    actionIcon: {
+      width: timerSize.small - 4,
+      height: timerSize.small - 4,
+      marginBottom: space.sm,
+      borderRadius: radius.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: c.surface,
+      boxShadow: c.inset,
+    },
+    primaryIcon: { backgroundColor: c.accent, boxShadow: c.raised },
+    actionTitle: { fontFamily: font.heading, fontSize: 20, color: c.text },
+    actionHint: { fontFamily: font.semi, fontSize: size.caption, color: c.textMuted },
+    templateLink: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      alignSelf: 'center',
+      marginTop: -space.xs,
+    },
+    templateText: { fontFamily: font.bold, fontSize: size.caption, color: c.accent },
+    notice: {
+      gap: 4,
+      padding: space.md,
+      borderRadius: 18,
+      backgroundColor: c.surface,
+      boxShadow: c.inset,
+    },
+    noticeError: { borderWidth: 1, borderColor: c.danger },
+    noticeHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+    noticeText: { flex: 1, fontFamily: font.bold, fontSize: size.tab, color: c.text },
+    noticeDetail: {
+      fontFamily: font.semi,
+      fontSize: size.caption,
+      color: c.textMuted,
+      lineHeight: 17,
+    },
+    pressed: { backgroundColor: c.surface, boxShadow: c.inset },
+    error: { fontFamily: font.semi, fontSize: size.tab, color: c.danger },
+    section: {
+      marginTop: space.xs,
+      fontFamily: font.bold,
+      fontSize: size.caption,
+      color: c.textMuted,
+      textTransform: 'uppercase',
+      letterSpacing: 0.8,
+    },
+    emptyText: {
+      fontFamily: font.semi,
+      fontSize: size.tab,
+      color: c.textMuted,
+      lineHeight: 20,
+      textAlign: 'center',
+      paddingVertical: space.lg,
+    },
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space.md,
+      paddingVertical: space.sm,
+      paddingLeft: space.md,
+      paddingRight: space.sm,
+      borderRadius: timerSize.card,
+      backgroundColor: c.bg,
+      boxShadow: c.raised,
+    },
+    rowText: { flex: 1, minHeight: timerSize.small, justifyContent: 'center' },
+    name: { fontFamily: font.heading, fontSize: 22, color: c.text },
+    meta: { fontFamily: font.semi, fontSize: size.caption, color: c.textMuted },
+  }),
+);

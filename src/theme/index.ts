@@ -1,5 +1,13 @@
 import { StyleSheet } from 'react-native';
-export { palette, type Palette } from './palettes';
+export { type Palette } from './palettes';
+export {
+  makeStyles,
+  usePalette,
+  useScheme,
+  useThemeMode,
+  useThemeReady,
+  type ThemeMode,
+} from './mode';
 export const font = {
   semi: 'InterTight_600SemiBold',
   bold: 'InterTight_700Bold',

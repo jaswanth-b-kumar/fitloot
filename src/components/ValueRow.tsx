@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
-import { font, hairline, palette as c, timerSize } from '@/theme';
+import { font, hairline, timerSize, makeStyles } from '@/theme';
 import { clock } from '@/timer/total';
 import { IconButton } from './Icon';
 
@@ -28,6 +28,7 @@ export function ValueRow({
   compact = false,
   onChange,
 }: Props) {
+  const s = useStyles();
   const [draft, setDraft] = useState<string | null>(null);
   const update = (n: number) => onChange(Math.min(max, Math.max(min, n)));
   function type(raw: string) {
@@ -75,24 +76,26 @@ export function ValueRow({
   );
 }
 
-const s = StyleSheet.create({
-  row: {
-    minHeight: timerSize.row,
-    borderBottomWidth: hairline,
-    borderColor: c.divider,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-  },
-  compact: { minHeight: timerSize.target + 4 },
-  label: { flex: 1, fontFamily: font.semi, fontSize: timerSize.label, color: c.textMuted },
-  input: {
-    width: timerSize.input,
-    height: timerSize.target,
-    textAlign: 'center',
-    padding: 0,
-    fontFamily: font.heading,
-    fontSize: timerSize.value,
-    color: c.text,
-  },
-});
+const useStyles = makeStyles((c) =>
+  StyleSheet.create({
+    row: {
+      minHeight: timerSize.row,
+      borderBottomWidth: hairline,
+      borderColor: c.divider,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 2,
+    },
+    compact: { minHeight: timerSize.target + 4 },
+    label: { flex: 1, fontFamily: font.semi, fontSize: timerSize.label, color: c.textMuted },
+    input: {
+      width: timerSize.input,
+      height: timerSize.target,
+      textAlign: 'center',
+      padding: 0,
+      fontFamily: font.heading,
+      fontSize: timerSize.value,
+      color: c.text,
+    },
+  }),
+);

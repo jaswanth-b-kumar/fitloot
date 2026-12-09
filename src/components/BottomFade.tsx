@@ -1,10 +1,11 @@
 import { useId } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { palette as c } from '@/theme';
+import { usePalette } from '@/theme';
 
 /** Fades scrolled content out under a floating bottom action. */
 export function BottomFade({ height }: { height: number }) {
+  const c = usePalette();
   // Screens stay mounted on web, so gradient ids must be unique per instance.
   const gradient = 'g' + useId().replace(/[^a-zA-Z0-9]/g, '');
   return (

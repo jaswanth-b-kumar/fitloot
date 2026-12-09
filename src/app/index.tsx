@@ -15,10 +15,11 @@ import { BottomFade } from '@/components/BottomFade';
 
 import { BELL_ASPECT, KettlebellClock } from '@/components/KettlebellClock';
 import { StartButton } from '@/components/StartButton';
+import { ThemeButton } from '@/components/ThemeButton';
 import { Stepper } from '@/components/Stepper';
 import { WorkoutList } from '@/components/WorkoutList';
 import { usePinnedActivities } from '@/data/pinned';
-import { font, palette as c, space, timerSize } from '@/theme';
+import { font, space, timerSize, makeStyles } from '@/theme';
 import { intervalPhases } from '@/timer/phases';
 import { clock, timerCaption, totalSeconds } from '@/timer/total';
 import { finalRestOf } from '@/timer/types';
@@ -32,6 +33,7 @@ import { useTimer } from '@/timer/useTimer';
  *  - landscape / wide (≥ 1000 and wider than tall): kettlebell left, controls in a right column.
  */
 export default function HomeScreen() {
+  const s = useStyles();
   const { config, activity, option, action, select, edit } = useTimer();
   // The app opens on the user's own workouts; the activity tabs are quick timers.
   const [mine, setMine] = useState(true);
@@ -81,6 +83,7 @@ export default function HomeScreen() {
       <Text accessibilityRole="header" style={s.brand}>
         FitLoot
       </Text>
+      <ThemeButton />
     </View>
   );
   const picker = (
@@ -225,29 +228,31 @@ export default function HomeScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: c.bg },
-  frame: { flex: 1, width: '100%', maxWidth: timerSize.cap, alignSelf: 'center' },
-  wideFrame: { maxWidth: timerSize.wide, padding: space.lg, gap: space.lg },
-  tabletFrame: { maxWidth: timerSize.tabletCap },
-  content: {
-    flexGrow: 1,
-    padding: space.md,
-    gap: space.md,
-    paddingBottom: timerSize.start + 2 * space.md,
-  },
-  mineContent: { padding: space.md, gap: space.lg },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  brand: { fontFamily: font.extraItalic, fontSize: timerSize.brand, color: c.text },
-  heroRow: { flex: 1, minHeight: timerSize.heroMin, flexDirection: 'row', gap: space.sm },
-  optionsColumn: { width: timerSize.optionsColumn, justifyContent: 'center' },
-  optionsColumnTablet: { width: timerSize.optionsColumnTablet },
-  hero: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  modules: { gap: space.sm + 2 },
-  moduleRow: { flexDirection: 'row', gap: space.sm },
-  start: { position: 'absolute', alignSelf: 'center', bottom: space.md },
-  split: { flex: 1, flexDirection: 'row', gap: space.xl },
-  panel: { flexGrow: 0, flexBasis: 420, flexShrink: 1 },
-  panelContent: { flexGrow: 1, justifyContent: 'center', gap: space.lg, paddingBottom: space.lg },
-  inlineStart: { alignSelf: 'center', marginTop: space.sm },
-});
+const useStyles = makeStyles((c) =>
+  StyleSheet.create({
+    screen: { flex: 1, backgroundColor: c.bg },
+    frame: { flex: 1, width: '100%', maxWidth: timerSize.cap, alignSelf: 'center' },
+    wideFrame: { maxWidth: timerSize.wide, padding: space.lg, gap: space.lg },
+    tabletFrame: { maxWidth: timerSize.tabletCap },
+    content: {
+      flexGrow: 1,
+      padding: space.md,
+      gap: space.md,
+      paddingBottom: timerSize.start + 2 * space.md,
+    },
+    mineContent: { padding: space.md, gap: space.lg },
+    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    brand: { fontFamily: font.extraItalic, fontSize: timerSize.brand, color: c.text },
+    heroRow: { flex: 1, minHeight: timerSize.heroMin, flexDirection: 'row', gap: space.sm },
+    optionsColumn: { width: timerSize.optionsColumn, justifyContent: 'center' },
+    optionsColumnTablet: { width: timerSize.optionsColumnTablet },
+    hero: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+    modules: { gap: space.sm + 2 },
+    moduleRow: { flexDirection: 'row', gap: space.sm },
+    start: { position: 'absolute', alignSelf: 'center', bottom: space.md },
+    split: { flex: 1, flexDirection: 'row', gap: space.xl },
+    panel: { flexGrow: 0, flexBasis: 420, flexShrink: 1 },
+    panelContent: { flexGrow: 1, justifyContent: 'center', gap: space.lg, paddingBottom: space.lg },
+    inlineStart: { alignSelf: 'center', marginTop: space.sm },
+  }),
+);

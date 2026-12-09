@@ -23,6 +23,7 @@ Use npm and the tracked `package-lock.json`. Install dependencies with `npx expo
 - Expo Router treats every file under `src/app/` as a route or layout. Keep all non-route code elsewhere. `_layout.tsx` files define navigators.
 - Use typed Expo Router destinations. Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`. Use `@/` for cross-directory imports.
 - Keep render pure with React Compiler enabled. Use `StyleSheet.create` and tokens from `src/theme`. Keep literal colours in palettes.
+- Light and dark switch live. Never read a palette at module level: build styles with `const useStyles = makeStyles((c) => StyleSheet.create({...}))` and call `useStyles()` / `usePalette()` inside components. New colour roles go in both `light` and `dark` in `src/theme/palettes.ts` and must keep text at 4.5:1 or better.
 - Give interactive controls accessible names and roles. Keep comments short and explain why.
 - Preserve versioned AsyncStorage envelopes. Handle previously persisted versions when changing a schema.
 

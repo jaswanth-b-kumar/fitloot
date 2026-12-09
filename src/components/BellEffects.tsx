@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Animated, StyleSheet } from 'react-native';
 import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
-import { palette as c } from '@/theme';
+import { usePalette } from '@/theme';
 import { mix } from '@/theme/color';
 import { glassLight, water } from '@/theme/palettes';
 
@@ -204,8 +204,6 @@ export const AnimatedPath = Animated.createAnimatedComponent(function PulsePath(
 });
 
 const layer = StyleSheet.absoluteFill;
-const glow = mix(c.rest, glassLight, 0.65);
-const pulseColor = mix(c.rest, glassLight, 0.12);
 
 function Sheet({ size, children }: { size: number; children: ReactNode }) {
   return (
@@ -217,6 +215,7 @@ function Sheet({ size, children }: { size: number; children: ReactNode }) {
 
 /** Puddle on the floor beside the bell; sits behind the legs. */
 export function Puddle({ v, size }: { v: EffectValues; size: number }) {
+  const c = usePalette();
   const k = size / W;
   return (
     <Animated.View
@@ -323,6 +322,9 @@ export function Sweat({ v, size }: { v: EffectValues; size: number }) {
 
 /** A bright dash that travels along a limb path from its far end toward the body. */
 export function LimbPulse({ v, d, length }: { v: EffectValues; d: string; length: number }) {
+  const c = usePalette();
+  const glow = mix(c.rest, glassLight, 0.65);
+  const pulseColor = mix(c.rest, glassLight, 0.12);
   return (
     <>
       <AnimatedPath
@@ -351,6 +353,7 @@ export function LimbPulse({ v, d, length }: { v: EffectValues; d: string; length
 
 /** Rising "+" sparkles around the shoulders while resting. Lives inside the body rig. */
 export function Sparkles({ v, size }: { v: EffectValues; size: number }) {
+  const c = usePalette();
   const k = size / W;
   return (
     <>

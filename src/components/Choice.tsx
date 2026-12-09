@@ -1,5 +1,5 @@
 import { Keyboard, Pressable, StyleSheet, Text } from 'react-native';
-import { font, palette as c, radius, size, space, timerSize } from '@/theme';
+import { font, radius, size, space, timerSize, makeStyles } from '@/theme';
 
 /** Segment of a pill control, a variant chip, or an on/off toggle chip. Selected = pressed in. */
 export function Choice({
@@ -13,6 +13,7 @@ export function Choice({
   onPress(): void;
   kind: 'segment' | 'chip' | 'toggle';
 }) {
+  const s = useStyles();
   const toggle = kind === 'toggle';
   return (
     <Pressable
@@ -37,12 +38,14 @@ export function Choice({
   );
 }
 
-const s = StyleSheet.create({
-  base: { alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill },
-  segment: { flex: 1 },
-  chip: { minHeight: timerSize.chip, paddingHorizontal: space.md },
-  on: { backgroundColor: c.surface, boxShadow: c.inset },
-  off: { backgroundColor: c.bg, boxShadow: c.raised },
-  text: { fontFamily: font.semi, fontSize: size.tab, color: c.textMuted },
-  textOn: { fontFamily: font.bold, color: c.accent },
-});
+const useStyles = makeStyles((c) =>
+  StyleSheet.create({
+    base: { alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill },
+    segment: { flex: 1 },
+    chip: { minHeight: timerSize.chip, paddingHorizontal: space.md },
+    on: { backgroundColor: c.surface, boxShadow: c.inset },
+    off: { backgroundColor: c.bg, boxShadow: c.raised },
+    text: { fontFamily: font.semi, fontSize: size.tab, color: c.textMuted },
+    textOn: { fontFamily: font.bold, color: c.accent },
+  }),
+);

@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
-import { palette as c, radius, timerSize } from '@/theme';
+import { radius, timerSize, makeStyles, usePalette } from '@/theme';
 import { PlayGlyph } from './Icon';
 
 /** Round gradient play button with a coloured glow, as in the reference's floating action. */
@@ -16,6 +16,8 @@ export function StartButton({
   diameter?: number;
   style?: StyleProp<ViewStyle>;
 }) {
+  const c = usePalette();
+  const s = useStyles();
   // Screens stay mounted on web, so gradient ids must be unique per instance.
   const gradient = 'g' + useId().replace(/[^a-zA-Z0-9]/g, '');
   const r = diameter / 2;
@@ -47,14 +49,16 @@ export function StartButton({
   );
 }
 
-const s = StyleSheet.create({
-  wrap: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.pill,
-    boxShadow: c.glow,
-  },
-  // Absolutely positioned layers paint above static ones on web, so lift the glyph explicitly.
-  glyph: { zIndex: 1, marginLeft: 2 },
-  pressed: { transform: [{ scale: 0.96 }] },
-});
+const useStyles = makeStyles((c) =>
+  StyleSheet.create({
+    wrap: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: radius.pill,
+      boxShadow: c.glow,
+    },
+    // Absolutely positioned layers paint above static ones on web, so lift the glyph explicitly.
+    glyph: { zIndex: 1, marginLeft: 2 },
+    pressed: { transform: [{ scale: 0.96 }] },
+  }),
+);

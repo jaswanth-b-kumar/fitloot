@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { font, palette as c, size, space, timerSize } from '@/theme';
+import { font, size, space, timerSize, makeStyles, usePalette, type Palette } from '@/theme';
 import { configFor } from '@/timer/presets';
 import { phasesSeconds } from '@/timer/phases';
 import { clock } from '@/timer/total';
@@ -10,12 +10,12 @@ import { IconButton } from './Icon';
 import { ActivityPicker } from './ActivityPicker';
 import { ValueRow } from './ValueRow';
 
-const stripe: Record<Block['kind'], string> = {
+const stripeFor = (c: Palette): Record<Block['kind'], string> => ({
   warmup: c.prepare,
   cooldown: c.prepare,
   interval: c.work,
   strength: c.rest,
-};
+});
 
 function summary(block: Block) {
   const phases = blockPhases(block);
@@ -51,11 +51,13 @@ export function BlockCard({
   onMove,
   onRemove,
 }: Props) {
+  const c = usePalette();
+  const s = useStyles();
   const title = blockTitle(block);
   return (
     <View style={s.card}>
       <View style={s.head}>
-        <View style={[s.stripe, { backgroundColor: stripe[block.kind] }]} />
+        <View style={[s.stripe, { backgroundColor: stripeFor(c)[block.kind] }]} />
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ expanded: open }}
@@ -95,12 +97,17 @@ export function BlockCard({
           onPress={onRemove}
         />
       </View>
-      {open && <View style={s.body}>{editor(block, onChange)}</View>}
+      {open && <View style={s.body}>{editor(block, onChange, c, s)}</View>}
     </View>
   );
 }
 
-function editor(block: Block, onChange: (block: Block) => void) {
+function editor(
+  block: Block,
+  onChange: (block: Block) => void,
+  c: Palette,
+  s: ReturnType<typeof useStyles>,
+) {
   switch (block.kind) {
     case 'warmup':
     case 'cooldown':
@@ -219,39 +226,41 @@ function editor(block: Block, onChange: (block: Block) => void) {
   }
 }
 
-const s = StyleSheet.create({
-  card: {
-    borderRadius: timerSize.card,
-    backgroundColor: c.bg,
-    boxShadow: c.raised,
-    overflow: 'hidden',
-  },
-  head: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.xs,
-    paddingRight: space.sm,
-    minHeight: timerSize.row,
-  },
-  stripe: { alignSelf: 'stretch', width: 6 },
-  titleArea: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: space.sm,
-    minHeight: timerSize.row,
-  },
-  title: { fontFamily: font.heading, fontSize: 22, color: c.text },
-  summary: { fontFamily: font.semi, fontSize: size.caption, color: c.textMuted },
-  body: { paddingHorizontal: space.md, paddingBottom: space.md, gap: space.md },
-  exercise: {
-    minHeight: timerSize.target,
-    borderRadius: timerSize.card,
-    paddingHorizontal: space.md,
-    backgroundColor: c.surface,
-    boxShadow: c.inset,
-    fontFamily: font.semi,
-    fontSize: 16,
-    color: c.text,
-  },
-  note: { fontFamily: font.semi, fontSize: size.caption, color: c.textMuted },
-});
+const useStyles = makeStyles((c) =>
+  StyleSheet.create({
+    card: {
+      borderRadius: timerSize.card,
+      backgroundColor: c.bg,
+      boxShadow: c.raised,
+      overflow: 'hidden',
+    },
+    head: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space.xs,
+      paddingRight: space.sm,
+      minHeight: timerSize.row,
+    },
+    stripe: { alignSelf: 'stretch', width: 6 },
+    titleArea: {
+      flex: 1,
+      justifyContent: 'center',
+      paddingHorizontal: space.sm,
+      minHeight: timerSize.row,
+    },
+    title: { fontFamily: font.heading, fontSize: 22, color: c.text },
+    summary: { fontFamily: font.semi, fontSize: size.caption, color: c.textMuted },
+    body: { paddingHorizontal: space.md, paddingBottom: space.md, gap: space.md },
+    exercise: {
+      minHeight: timerSize.target,
+      borderRadius: timerSize.card,
+      paddingHorizontal: space.md,
+      backgroundColor: c.surface,
+      boxShadow: c.inset,
+      fontFamily: font.semi,
+      fontSize: 16,
+      color: c.text,
+    },
+    note: { fontFamily: font.semi, fontSize: size.caption, color: c.textMuted },
+  }),
+);

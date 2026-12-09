@@ -31,7 +31,7 @@ import {
   useEffectValues,
 } from './BellEffects';
 import { mix } from '@/theme/color';
-import { font, palette as c } from '@/theme';
+import { font, makeStyles, usePalette } from '@/theme';
 import { phaseArcs } from '@/timer/arcs';
 import type { Phase, PhaseKind } from '@/timer/phases';
 
@@ -85,8 +85,8 @@ function fitFont(text: string, width: number, max: number) {
   return Math.min(max, width / Math.max(ems, 1));
 }
 const SHOULDER = { l: [52, 168], r: [208, 168] } as const;
-const IRON = '#2c313c',
-  IRON_LIGHT = '#566072';
+/** Face features drawn on the glass (eyes, brows, mouth); limbs use the palette's `limb`. */
+const IRON = '#2c313c';
 
 // Animated adds collapsable={false}, which react-native-svg forwards to the DOM on web; drop it.
 const AnimatedCircle = Animated.createAnimatedComponent(function RingCircle({
@@ -117,6 +117,8 @@ export function KettlebellClock({
   phaseSeconds = 0,
   paused = false,
 }: Props) {
+  const c = usePalette();
+  const s = useStyles();
   const id = 'k' + useId().replace(/[^a-zA-Z0-9]/g, '');
   const k = size / W,
     height = H * k;
@@ -387,7 +389,7 @@ export function KettlebellClock({
       {children}
     </Svg>
   );
-  const limb = { stroke: IRON, strokeWidth: 10, strokeLinecap: 'round' as const, fill: 'none' };
+  const limb = { stroke: c.limb, strokeWidth: 10, strokeLinecap: 'round' as const, fill: 'none' };
   const overview = mode === 'idle' ? phaseArcs(phases) : [];
   const point = (d: number) =>
     `${FACE.x + RING_R * Math.sin((d * Math.PI) / 180)} ${FACE.y - RING_R * Math.cos((d * Math.PI) / 180)}`;
@@ -504,7 +506,7 @@ export function KettlebellClock({
                         ? 'M 104 226 C 101 244, 95 258, 97 270'
                         : 'M 156 226 C 159 244, 165 258, 163 270'
                     }
-                    stroke={IRON_LIGHT}
+                    stroke={c.limbLight}
                     strokeWidth={3}
                     strokeLinecap="round"
                     fill="none"
@@ -563,7 +565,11 @@ export function KettlebellClock({
             <View style={layer}>
               {svg(
                 <G fill="none" strokeLinecap="round">
-                  <Path d={HANDLE} stroke={mix(c.bg, IRON, 0.32)} strokeWidth={18} />
+                  <Path
+                    d={HANDLE}
+                    stroke={mix(c.bg, c.limb, c.dark ? 0.75 : 0.32)}
+                    strokeWidth={18}
+                  />
                   <Path
                     d="M 78 96 L 77 63 C 77 22 119 8 146 19"
                     stroke={c.textMuted}
@@ -611,7 +617,7 @@ export function KettlebellClock({
                       />
                       <Path
                         d={`M ${sx - 4 * m} ${sy + 8} C ${sx - 14 * m} ${sy + 18}, ${sx - 19 * m} ${sy + 30}, ${sx - 18 * m} ${sy + 38}`}
-                        stroke={IRON_LIGHT}
+                        stroke={c.limbLight}
                         strokeWidth={2.5}
                         strokeLinecap="round"
                         fill="none"
@@ -669,7 +675,7 @@ export function KettlebellClock({
                           rx={7}
                           ry={5}
                           transform={`rotate(${-58 * m} ${sx - 11 * m} ${sy + 13})`}
-                          fill={IRON}
+                          fill={c.limb}
                         />
                         <Ellipse
                           cx={sx - 12.5 * m}
@@ -677,7 +683,7 @@ export function KettlebellClock({
                           rx={3}
                           ry={1.4}
                           transform={`rotate(${-58 * m} ${sx - 12.5 * m} ${sy + 11})`}
-                          fill={IRON_LIGHT}
+                          fill={c.limbLight}
                         />
                       </>,
                     )}
@@ -913,6 +919,7 @@ export function KettlebellClock({
 }
 
 function Eyes({ expression, paint }: { expression: Expression; paint: string }) {
+  const c = usePalette();
   if (expression === 'joy')
     return (
       <>
@@ -1026,16 +1033,18 @@ function Mouth({ expression }: { expression: Expression }) {
   }
 }
 
-const s = StyleSheet.create({
-  wrap: { alignSelf: 'center', alignItems: 'center' },
-  box: { alignSelf: 'center' },
-  readout: { zIndex: 1, position: 'absolute', alignItems: 'center', justifyContent: 'center' },
-  time: { color: c.text, fontFamily: font.heading, textAlign: 'center' },
-  caption: {
-    marginTop: 2,
-    textAlign: 'center',
-    color: c.textMuted,
-    fontFamily: font.semi,
-    fontSize: 13,
-  },
-});
+const useStyles = makeStyles((c) =>
+  StyleSheet.create({
+    wrap: { alignSelf: 'center', alignItems: 'center' },
+    box: { alignSelf: 'center' },
+    readout: { zIndex: 1, position: 'absolute', alignItems: 'center', justifyContent: 'center' },
+    time: { color: c.text, fontFamily: font.heading, textAlign: 'center' },
+    caption: {
+      marginTop: 2,
+      textAlign: 'center',
+      color: c.textMuted,
+      fontFamily: font.semi,
+      fontSize: 13,
+    },
+  }),
+);

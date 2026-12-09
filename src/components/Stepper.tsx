@@ -10,7 +10,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { font, palette as c, size as type, space } from '@/theme';
+import { font, size as type, space, makeStyles, usePalette } from '@/theme';
 import { mix } from '@/theme/color';
 import { clock } from '@/timer/total';
 import { Icon } from './Icon';
@@ -51,6 +51,8 @@ function Key({
   primary?: boolean;
   onStep(): boolean;
 }) {
+  const c = usePalette();
+  const s = useStyles();
   const [down] = useState(() => new Animated.Value(0));
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stop = () => {
@@ -154,6 +156,8 @@ export function Stepper({
   step = count ? 1 : 5,
   onChange,
 }: Props) {
+  const c = usePalette();
+  const s = useStyles();
   const text = (n: number) => (offAtZero && n === 0 ? 'Off' : count ? String(n) : clock(n));
   // Odometer: keep the previous value to roll it out while the new one rolls in.
   const [shown, setShown] = useState(value);
@@ -284,44 +288,51 @@ export function Stepper({
   );
 }
 
-const s = StyleSheet.create({
-  module: {
-    flex: 1,
-    alignItems: 'stretch',
-    gap: 6,
-    padding: space.xs + 1,
-    paddingTop: space.xs + 2,
-    borderRadius: 20,
-    backgroundColor: c.bg,
-    boxShadow: c.raised,
-  },
-  label: { textAlign: 'center', fontFamily: font.semi, fontSize: type.caption, color: c.textMuted },
-  display: {
-    height: DISPLAY,
-    borderRadius: 13,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: c.surface,
-    boxShadow: c.inset,
-  },
-  value: {
-    position: 'absolute',
-    width: '100%',
-    textAlign: 'center',
-    fontFamily: font.heading,
-    fontSize: 24,
-    color: c.text,
-    fontVariant: ['tabular-nums'],
-  },
-  input: { position: 'relative', height: '100%', padding: 0 },
-  keys: { flexDirection: 'row', gap: 6, paddingBottom: 1 },
-  key: { flex: 1, height: 34, borderRadius: 12, marginTop: DEPTH },
-  cap: {
-    flex: 1,
-    borderRadius: 12,
-    borderTopWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+const useStyles = makeStyles((c) =>
+  StyleSheet.create({
+    module: {
+      flex: 1,
+      alignItems: 'stretch',
+      gap: 6,
+      padding: space.xs + 1,
+      paddingTop: space.xs + 2,
+      borderRadius: 20,
+      backgroundColor: c.bg,
+      boxShadow: c.raised,
+    },
+    label: {
+      textAlign: 'center',
+      fontFamily: font.semi,
+      fontSize: type.caption,
+      color: c.textMuted,
+    },
+    display: {
+      height: DISPLAY,
+      borderRadius: 13,
+      overflow: 'hidden',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: c.surface,
+      boxShadow: c.inset,
+    },
+    value: {
+      position: 'absolute',
+      width: '100%',
+      textAlign: 'center',
+      fontFamily: font.heading,
+      fontSize: 24,
+      color: c.text,
+      fontVariant: ['tabular-nums'],
+    },
+    input: { position: 'relative', height: '100%', padding: 0 },
+    keys: { flexDirection: 'row', gap: 6, paddingBottom: 1 },
+    key: { flex: 1, height: 34, borderRadius: 12, marginTop: DEPTH },
+    cap: {
+      flex: 1,
+      borderRadius: 12,
+      borderTopWidth: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  }),
+);

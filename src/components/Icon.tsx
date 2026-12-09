@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { palette as c, radius, timerSize } from '@/theme';
+import { radius, timerSize, makeStyles, usePalette } from '@/theme';
 
 const paths = {
   back: 'M15 5 L8 12 L15 19',
@@ -16,23 +16,28 @@ const paths = {
   restart: 'M5 12 A7 7 0 1 0 7.1 7 M5 4 V8.5 H9.5',
   check: 'M5 12.5 L10 17.5 L19 7',
   edit: 'M4 20 H8 L18.5 9.5 L14.5 5.5 L4 16 Z M12.5 7.5 L16.5 11.5',
+  sun: 'M8 12 A4 4 0 1 0 16 12 A4 4 0 1 0 8 12 M12 2.5 V4.5 M12 19.5 V21.5 M2.5 12 H4.5 M19.5 12 H21.5 M5.3 5.3 L6.7 6.7 M17.3 17.3 L18.7 18.7 M5.3 18.7 L6.7 17.3 M17.3 6.7 L18.7 5.3',
+  moon: 'M19.5 14.5 A8 8 0 1 1 9.5 4.5 A6.3 6.3 0 0 0 19.5 14.5 Z',
+  // Half-lit circle: follows the phone's light/dark setting.
+  auto: 'M4 12 A8 8 0 1 0 20 12 A8 8 0 1 0 4 12 M12 4 V20 M12 8 H16 M12 12 H19 M12 16 H16',
 } as const;
 export type IconName = keyof typeof paths;
 
 export function Icon({
   name,
-  color = c.text,
+  color,
   size = 22,
 }: {
   name: IconName;
   color?: string;
   size?: number;
 }) {
+  const c = usePalette();
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
       <Path
         d={paths[name]}
-        stroke={color}
+        stroke={color ?? c.text}
         strokeWidth={2.4}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -73,9 +78,11 @@ export function IconButton({
   onPress,
   disabled = false,
   size = timerSize.target,
-  color = c.accent,
+  color,
   style,
 }: IconButtonProps) {
+  const c = usePalette();
+  const s = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -92,19 +99,21 @@ export function IconButton({
         style,
       ]}
     >
-      <Icon name={icon} color={color} size={Math.round(size * 0.42)} />
+      <Icon name={icon} color={color ?? c.accent} size={Math.round(size * 0.42)} />
     </Pressable>
   );
 }
 
-const s = StyleSheet.create({
-  button: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.pill,
-    backgroundColor: c.bg,
-  },
-  raised: { boxShadow: c.raised },
-  pressed: { backgroundColor: c.surface, boxShadow: c.inset },
-  disabled: { opacity: 0.4 },
-});
+const useStyles = makeStyles((c) =>
+  StyleSheet.create({
+    button: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: radius.pill,
+      backgroundColor: c.bg,
+    },
+    raised: { boxShadow: c.raised },
+    pressed: { backgroundColor: c.surface, boxShadow: c.inset },
+    disabled: { opacity: 0.4 },
+  }),
+);

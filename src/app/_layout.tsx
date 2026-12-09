@@ -7,7 +7,7 @@ import { InterTight_600SemiBold } from '@expo-google-fonts/inter-tight/600SemiBo
 import { InterTight_700Bold } from '@expo-google-fonts/inter-tight/700Bold';
 import { InterTight_800ExtraBold_Italic } from '@expo-google-fonts/inter-tight/800ExtraBold_Italic';
 import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700Bold';
-import { palette } from '@/theme';
+import { usePalette, useThemeReady } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -19,11 +19,15 @@ export default function RootLayout() {
     BarlowCondensed_700Bold,
   });
 
-  useEffect(() => {
-    if (loaded || error) SplashScreen.hide();
-  }, [loaded, error]);
+  const palette = usePalette();
+  const themeReady = useThemeReady();
+  const ready = (loaded || !!error) && themeReady;
 
-  if (!loaded && !error) return null;
+  useEffect(() => {
+    if (ready) SplashScreen.hide();
+  }, [ready]);
+
+  if (!ready) return null;
   return (
     <>
       <Stack
