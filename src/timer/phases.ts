@@ -1,4 +1,4 @@
-import type { TimerConfig } from './types';
+import { finalRestOf, type TimerConfig } from './types';
 
 export type PhaseKind = 'prepare' | 'work' | 'rest';
 /** One step of a run. Untimed steps (strength sets) end on a tap; `seconds` is then an estimate. */
@@ -22,8 +22,11 @@ export function intervalPhases(t: TimerConfig, label = 'Work'): Phase[] {
       seconds: t.work,
       timed: true,
     });
-    if (t.rest > 0 && (r < t.rounds || t.finalRest))
+    if (r < t.rounds && t.rest > 0)
       out.push({ kind: 'rest', label: 'Rest', seconds: t.rest, timed: true });
+  }
+  if (finalRestOf(t) > 0) {
+    out.push({ kind: 'rest', label: 'Final rest', seconds: finalRestOf(t), timed: true });
   }
   return out;
 }

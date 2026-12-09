@@ -31,6 +31,24 @@ export const timerSize = {
   ringMin: 170,
   ringHeightRatio: 0.28,
   compactBelow: 700,
+  /** Width from which screens use the larger tablet sizing. */
+  tablet: 768,
+  /** Landscape width from which Home splits into two columns. */
+  split: 1000,
+  /** Content width on portrait tablets. */
+  tabletCap: 680,
+  /** Interval option column on portrait tablets. */
+  optionsColumnTablet: 132,
+  /** Widest the tablet layout grows. */
+  wide: 1100,
+  /** Interval option column beside the kettlebell on phones. */
+  optionsColumn: 100,
+  /** Smallest kettlebell area before Home starts scrolling. */
+  heroMin: 230,
+  /** Largest kettlebell on tablets. */
+  bellTablet: 460,
+  /** Height kept for the caption under the kettlebell. */
+  bellCaption: 34,
   stroke: 10,
   icon: 30,
 };

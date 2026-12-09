@@ -13,8 +13,11 @@ export function useTimer() {
     setOption(nextOption);
     setConfig((current) => ({
       ...configFor(next, nextOption),
+      // Warm-up and final rest are the user's own settings; keep them across activities.
       warmup: current.warmup,
+      warmupSeconds: current.warmupSeconds,
       finalRest: current.finalRest,
+      finalRestSeconds: current.finalRestSeconds,
     }));
   }
 

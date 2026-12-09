@@ -49,6 +49,7 @@ export default function Player() {
         warmupSeconds: numberParam(p.warmupSeconds, base.warmupSeconds, 1),
         warmup: p.warmup === undefined ? base.warmup : String(p.warmup) === 'true',
         finalRest: String(p.finalRest) === 'true',
+        finalRestSeconds: numberParam(p.finalRestSeconds, base.rest, 0),
       },
       activities[activity].action,
     ),
@@ -136,7 +137,11 @@ function Run({ title, phases }: { title: string; phases: Phase[] }) {
   const { phase, remaining, paused } = run;
   const second = remaining === null ? null : Math.ceil(remaining);
   useCues({ index: run.step, kind: phase.kind, second, done: run.done, paused, settings, ready });
-  const bell = Math.min(width - 2 * space.md, (height * 0.36) / BELL_ASPECT, timerSize.bell);
+  const bell = Math.min(
+    width - 2 * space.md,
+    (height * 0.36) / BELL_ASPECT,
+    width >= timerSize.tablet ? timerSize.bellTablet : timerSize.bell,
+  );
 
   if (run.done) {
     return (
@@ -353,7 +358,7 @@ const s = StyleSheet.create({
   frame: {
     flex: 1,
     width: '100%',
-    maxWidth: timerSize.cap,
+    maxWidth: timerSize.tabletCap,
     alignSelf: 'center',
     padding: space.md,
   },

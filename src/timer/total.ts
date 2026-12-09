@@ -1,15 +1,8 @@
-import type { TimerConfig } from './types';
+import { finalRestOf, type TimerConfig } from './types';
 
-export function totalSeconds({
-  work,
-  rest,
-  rounds,
-  warmup,
-  warmupSeconds,
-  finalRest,
-}: TimerConfig) {
+export function totalSeconds(t: TimerConfig) {
   return (
-    (warmup ? warmupSeconds : 0) + rounds * work + (rounds - 1) * rest + (finalRest ? rest : 0)
+    (t.warmup ? t.warmupSeconds : 0) + t.rounds * t.work + (t.rounds - 1) * t.rest + finalRestOf(t)
   );
 }
 

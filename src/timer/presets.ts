@@ -80,7 +80,15 @@ export function isActivity(value: unknown): value is Activity {
 export function configFor(activity: Activity, option = 0): TimerConfig {
   const a = activities[activity];
   const { work, rest, rounds } = a.options[option] ?? a.options[0];
-  return { work, rest, rounds, warmup: true, warmupSeconds: a.warmupSeconds, finalRest: false };
+  return {
+    work,
+    rest,
+    rounds,
+    warmup: true,
+    warmupSeconds: a.warmupSeconds,
+    finalRest: false,
+    finalRestSeconds: 0,
+  };
 }
 
 /** Index of the option these settings match exactly, or null if they were customised. */

@@ -16,14 +16,16 @@ export function ActivityPicker({
   activity,
   option,
   onSelect,
+  showOptions = true,
 }: {
   activity: Activity | null;
   option: number | null;
   onSelect(activity: Activity, option: number): void;
+  /** Off when the screen places <IntervalOptions> itself (e.g. beside the kettlebell). */
+  showOptions?: boolean;
 }) {
   const { pinned, full, pin, unpin } = usePinnedActivities();
   const [editing, setEditing] = useState(false);
-  const options = activity ? activities[activity].options : [];
   const choose = (name: Activity, i = 0) => {
     Keyboard.dismiss();
     onSelect(name, i);
@@ -110,44 +112,103 @@ export function ActivityPicker({
           </View>
         </View>
       ) : (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={s.options}
-        >
-          {options.map((x, i) => {
-            const on = i === option;
-            const timing = x.rest
-              ? `${short(x.work)} / ${short(x.rest)} × ${x.rounds}`
-              : `${x.rounds} × ${short(x.work)}`;
-            return (
-              <Pressable
-                key={x.name}
-                accessibilityRole="button"
-                accessibilityLabel={`${x.name}, ${timing}`}
-                accessibilityState={{ selected: on }}
-                onPress={() => choose(activity!, i)}
-                style={[s.option, on ? s.on : s.off]}
-              >
-                <Text style={[s.optionName, on && s.textOn]}>{x.name}</Text>
-                <Text style={s.optionTiming}>{timing}</Text>
-              </Pressable>
-            );
-          })}
-          {option === null && (
-            <View style={[s.option, s.on]}>
-              <Text style={[s.optionName, s.textOn]}>Custom</Text>
-              <Text style={s.optionTiming}>your settings</Text>
-            </View>
-          )}
-        </ScrollView>
+        showOptions && <IntervalOptions activity={activity} option={option} onSelect={choose} />
       )}
     </View>
   );
 }
 
+/**
+ * The chosen activity's interval options. `row` scrolls sideways (narrow cards); `column` stacks
+ * them vertically to sit beside the kettlebell; `grid` wraps them (tablets).
+ */
+export function IntervalOptions({
+  activity,
+  option,
+  onSelect,
+  layout = 'row',
+  large = false,
+}: {
+  activity: Activity | null;
+  option: number | null;
+  onSelect(activity: Activity, option: number): void;
+  layout?: 'row' | 'column' | 'grid';
+  /** Keep full-size cards in a column (tablets have the room). */
+  large?: boolean;
+}) {
+  const compact = layout === 'column' && !large;
+  const options = activity ? activities[activity].options : [];
+  const cards = (
+    <>
+      {options.map((x, i) => {
+        const on = i === option;
+        const timing = x.rest
+          ? `${short(x.work)} / ${short(x.rest)} × ${x.rounds}`
+          : `${x.rounds} × ${short(x.work)}`;
+        return (
+          <Pressable
+            key={x.name}
+            accessibilityRole="button"
+            accessibilityLabel={`${x.name}, ${timing}`}
+            accessibilityState={{ selected: on }}
+            onPress={() => {
+              Keyboard.dismiss();
+              onSelect(activity!, i);
+            }}
+            style={[
+              s.option,
+              layout === 'grid' && s.gridOption,
+              compact && s.columnOption,
+              on ? s.on : s.off,
+            ]}
+          >
+            <Text numberOfLines={1} style={[s.optionName, compact && s.columnName, on && s.textOn]}>
+              {x.name}
+            </Text>
+            <Text numberOfLines={1} style={[s.optionTiming, compact && s.columnTiming]}>
+              {timing}
+            </Text>
+          </Pressable>
+        );
+      })}
+      {option === null && (
+        <View
+          style={[s.option, layout === 'grid' && s.gridOption, compact && s.columnOption, s.on]}
+        >
+          <Text style={[s.optionName, s.textOn]}>Custom</Text>
+          <Text style={s.optionTiming}>your settings</Text>
+        </View>
+      )}
+    </>
+  );
+  if (layout === 'row')
+    return (
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={s.options}
+      >
+        {cards}
+      </ScrollView>
+    );
+  return <View style={layout === 'column' ? s.column : s.grid}>{cards}</View>;
+}
+
 const s = StyleSheet.create({
   group: { gap: space.sm },
+  column: { gap: 6, padding: space.xs },
+  // Compact list item: 44pt touch target, name over a high-contrast timing line.
+  columnOption: { minHeight: 44, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14 },
+  columnName: { fontFamily: font.bold, fontSize: 13, lineHeight: 16 },
+  columnTiming: {
+    fontSize: 10.5,
+    lineHeight: 13,
+    color: c.text,
+    opacity: 0.62,
+    fontVariant: ['tabular-nums'],
+  },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, padding: space.xs },
+  gridOption: { flexBasis: '47%', flexGrow: 1 },
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
