@@ -13,7 +13,7 @@ async function readAll(): Promise<Workout[]> {
   if (data.version !== VERSION || !Array.isArray(data.workouts)) {
     throw new Error('Saved workouts are in a format this version cannot read.');
   }
-  return (data.workouts as Workout[]).map(w => ({ ...w, blocks: w.blocks.map(upgradeBlock) }));
+  return (data.workouts as Workout[]).map((w) => ({ ...w, blocks: w.blocks.map(upgradeBlock) }));
 }
 
 /** Blocks saved before activities existed named Tabata/HIIT directly and had no option. */
@@ -40,21 +40,22 @@ export async function listWorkouts() {
 }
 
 export async function getWorkout(id: string) {
-  return (await readAll()).find(workout => workout.id === id) ?? null;
+  return (await readAll()).find((workout) => workout.id === id) ?? null;
 }
 
 export function saveWorkout(workout: Workout) {
   return serial(async () => {
     const all = await readAll();
     const next = { ...workout, updatedAt: Date.now() };
-    const index = all.findIndex(item => item.id === workout.id);
-    if (index < 0) all.push(next); else all[index] = next;
+    const index = all.findIndex((item) => item.id === workout.id);
+    if (index < 0) all.push(next);
+    else all[index] = next;
     await writeAll(all);
   });
 }
 
 export function removeWorkout(id: string) {
-  return serial(async () => writeAll((await readAll()).filter(workout => workout.id !== id)));
+  return serial(async () => writeAll((await readAll()).filter((workout) => workout.id !== id)));
 }
 
 export function errorMessage(error: unknown) {

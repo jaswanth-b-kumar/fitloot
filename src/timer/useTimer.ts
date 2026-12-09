@@ -11,11 +11,15 @@ export function useTimer() {
   function select(next: Activity, nextOption = 0) {
     setActivity(next);
     setOption(nextOption);
-    setConfig(current => ({ ...configFor(next, nextOption), warmup: current.warmup, finalRest: current.finalRest }));
+    setConfig((current) => ({
+      ...configFor(next, nextOption),
+      warmup: current.warmup,
+      finalRest: current.finalRest,
+    }));
   }
 
   function edit(patch: Partial<TimerConfig>) {
-    setConfig(current => ({ ...current, ...patch }));
+    setConfig((current) => ({ ...current, ...patch }));
     if ('work' in patch || 'rest' in patch || 'rounds' in patch) setOption(null);
   }
 
