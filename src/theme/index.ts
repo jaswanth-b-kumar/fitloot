@@ -1,9 +1,8 @@
+import { StyleSheet } from 'react-native';
 export { palette, type Palette } from './palettes';
-export const font = {
-  semi: 'InterTight_600SemiBold', bold: 'InterTight_700Bold', extra: 'InterTight_800ExtraBold',
-  extraItalic: 'InterTight_800ExtraBold_Italic', displayItalic: 'BarlowCondensed_800ExtraBold_Italic',
-  display: 'BarlowCondensed_800ExtraBold', heading: 'BarlowCondensed_700Bold',
-};
-export const size = { eyebrow: 12, tab: 14, action: 18, meta: 19, heading: 32, beginner: 62, tabata: 78 };
+export const font = { semi: 'InterTight_600SemiBold', bold: 'InterTight_700Bold', extraItalic: 'InterTight_800ExtraBold_Italic', heading: 'BarlowCondensed_700Bold' };
+export const size = { caption: 12, tab: 14, heading: 32, time: 64 };
 export const space = { xs: 5, sm: 10, md: 16, lg: 22, xl: 28 };
-export const radius = { tile: 11, row: 14, card: 22, pill: 30 };
+export const radius = { pill: 999 };
+export const hairline = StyleSheet.hairlineWidth;
+export const timerSize = { cap: 560, row: 72, target: 56, input: 84, start: 76, brand: 22, label: 15, value: 32, chip: 40, compactTarget: 48, small: 44, ringPad: 10, card: 24, ring: 280, builderRing: 200, bell: 340, ringRatio: 0.72, ringMin: 170, ringHeightRatio: 0.28, compactBelow: 700, stroke: 10, icon: 30 };
