@@ -3,10 +3,17 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@expo-google-fonts/barlow-condensed": "^0.4.1",
+    "@expo-google-fonts/inter-tight": "^0.4.2",
+    "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~58.1.2",
+    "expo-audio": "~58.0.12",
     "expo-constants": "~58.0.16",
+    "expo-crypto": "~58.0.9",
     "expo-font": "~58.0.12",
     "expo-glass-effect": "~58.0.6",
+    "expo-haptics": "~58.0.8",
+    "expo-keep-awake": "~58.0.4",
     "expo-linking": "~58.0.17",
     "expo-router": "~58.0.35",
     "expo-splash-screen": "~58.0.15",
@@ -17,10 +24,14 @@
     "react-native": "0.88.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
+    "react-native-svg": "15.16.0",
     "react-native-web": "~0.21.4"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "~58.0.4",
+    "prettier": "^3.10.2",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -28,7 +39,11 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run lint && npm run typecheck && npm run format:check"
   },
   "private": true
 }
