@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import Svg, {
   Circle,
-  ClipPath,
   Defs,
   Ellipse,
   G,
@@ -20,13 +19,14 @@ import Svg, {
   Rect,
   Stop,
 } from 'react-native-svg';
+import { glassLight } from '@/theme/palettes';
 import { mix } from '@/theme/color';
 import { font, palette as c } from '@/theme';
 import { phaseArcs } from '@/timer/arcs';
 import type { Phase, PhaseKind } from '@/timer/phases';
 
 /*
- * The FitLoot kettlebell coach: a cast-iron competition bell with a clock in its belly, arms,
+ * The FitLoot kettlebell coach: a translucent glass bell with a clock in its belly, arms,
  * legs and a face. Everything that moves is driven by ONE frame loop, like a game character:
  * each frame every pose value eases toward the target for the current mode, so phase changes
  * blend instead of restarting animations. The progress ring and the sweep dot are computed
@@ -55,9 +55,10 @@ const W = 260,
   H = 300;
 /** Height of the character relative to its width. */
 export const BELL_ASPECT = H / W;
-const BELL = { x: 130, y: 150, r: 82 },
-  FACE = { x: 130, y: 178, r: 46 },
-  BASE = 226;
+const FACE = { x: 130, y: 178, r: 46 };
+const SHELL = 'M 99 226 A 82 82 0 1 1 161 226 Q 130 231 99 226 Z';
+const HANDLE = 'M 85 115 L 83 64 C 83 6 177 6 177 64 L 175 115';
+
 const RING_R = FACE.r - 6,
   RING_LEN = 2 * Math.PI * RING_R;
 /** Radius of the clear area inside the ring's inner edge. */
@@ -375,32 +376,15 @@ export function KettlebellClock({
   const point = (d: number) =>
     `${FACE.x + RING_R * Math.sin((d * Math.PI) / 180)} ${FACE.y - RING_R * Math.cos((d * Math.PI) / 180)}`;
 
-  const bell = (color: string, coat: 'top' | 'under') =>
-    svg(
-      <>
-        <Defs>
-          <RadialGradient id={`${id}p${coat}`} cx="38%" cy="32%" r="72%" fx="33%" fy="26%">
-            <Stop offset="0" stopColor={mix(color, '#ffffff', 0.47)} />
-            <Stop offset="0.38" stopColor={color} />
-            <Stop offset="0.75" stopColor={mix(color, '#000000', 0.48)} />
-            <Stop offset="1" stopColor={mix(color, '#000000', 0.74)} />
-          </RadialGradient>
-          <ClipPath id={`${id}base${coat}`}>
-            <Rect x={0} y={0} width={W} height={BASE} />
-          </ClipPath>
-        </Defs>
-        <G clipPath={`url(#${id}base${coat})`}>
-          <Circle cx={BELL.x} cy={BELL.y} r={BELL.r} fill={`url(#${id}p${coat})`} />
-          <Path
-            d="M 153 226 Q 194 211 209 163 Q 205 206 166 224 Z"
-            fill={mix(color, '#ffffff', 0.87)}
-            opacity={0.9}
-          />
-        </G>
-        <Ellipse cx={BELL.x} cy={BASE} rx={44} ry={3.5} fill={mix(color, '#000000', 0.6)} />
-        <Circle cx={FACE.x} cy={FACE.y} r={FACE.r + 3.5} fill={mix(color, '#000000', 0.35)} />
-      </>,
-    );
+  const tintLayers = (draw: (color: string, key: string) => React.ReactNode) =>
+    (['under', 'top'] as const).map((coat) => (
+      <Animated.View
+        key={coat}
+        style={[layer, { opacity: coat === 'top' ? v.fade : Animated.subtract(1, v.fade) }]}
+      >
+        {svg(draw(coat === 'top' ? paint : under, id + coat))}
+      </Animated.View>
+    ));
 
   return (
     <View style={s.wrap}>
@@ -445,13 +429,24 @@ export function KettlebellClock({
               <>
                 <Defs>
                   <RadialGradient id={`${id}floor`} cx="50%" cy="50%" r="50%">
-                    <Stop offset="0" stopColor={c.text} stopOpacity={0.25} />
-                    <Stop offset="1" stopColor={c.text} stopOpacity={0} />
+                    <Stop offset="0" stopColor={IRON} stopOpacity={0.25} />
+                    <Stop offset="1" stopColor={IRON} stopOpacity={0} />
                   </RadialGradient>
                 </Defs>
                 <Ellipse cx={130} cy={294} rx={84} ry={6} fill={`url(#${id}floor)`} />
               </>,
             )}
+            {tintLayers((color, key) => (
+              <>
+                <Defs>
+                  <RadialGradient id={key + 'pool'} cx="50%" cy="50%" r="50%">
+                    <Stop offset="0" stopColor={color} stopOpacity={0.53} />
+                    <Stop offset="1" stopColor={color} stopOpacity={0} />
+                  </RadialGradient>
+                </Defs>
+                <Ellipse cx={138} cy={293} rx={51} ry={5} fill={'url(#' + key + 'pool)'} />
+              </>
+            ))}
           </Animated.View>
 
           {/* Legs and sneakers: planted on the floor, compressing for squats. */}
@@ -538,96 +533,185 @@ export function KettlebellClock({
               },
             ]}
           >
-            {/* Handle (behind the bell). */}
+            <View style={layer}>
+              {svg(
+                <G fill="none" strokeLinecap="round">
+                  <Path d={HANDLE} stroke={mix(c.bg, IRON, 0.32)} strokeWidth={18} />
+                  <Path
+                    d="M 78 96 L 77 63 C 77 22 119 8 146 19"
+                    stroke={c.textMuted}
+                    strokeOpacity={0.64}
+                    strokeWidth={2.6}
+                  />
+                  <Path
+                    d="M 90 77 L 90 63 C 90 36 118 23 140 29 M 171 108 L 172 65"
+                    stroke={glassLight}
+                    strokeWidth={1.7}
+                  />
+                </G>,
+              )}
+            </View>
+            {tintLayers((color) => (
+              <Path
+                d={HANDLE}
+                fill="none"
+                stroke={color}
+                strokeOpacity={0.18}
+                strokeWidth={14}
+                strokeLinecap="round"
+              />
+            ))}
+            {/* Arms with gloves, rotating at the shoulders. */}
+            {(['l', 'r'] as const).map((side) => {
+              const [sx, sy] = SHOULDER[side],
+                m = side === 'l' ? 1 : -1;
+              return (
+                <Animated.View
+                  key={side}
+                  style={[
+                    layer,
+                    {
+                      transform: [{ rotate: deg(side === 'l' ? v.armL : v.armR) }],
+                      transformOrigin: px(sx, sy),
+                    },
+                  ]}
+                >
+                  {svg(
+                    <>
+                      <Path
+                        d={`M ${sx + 10 * m} ${sy - 7} Q ${sx + 4 * m} ${sy - 5} ${sx} ${sy} C ${sx - 14 * m} ${sy + 14}, ${sx - 22 * m} ${sy + 32}, ${sx - 18 * m} ${sy + 48}`}
+                        {...limb}
+                      />
+                      <Path
+                        d={`M ${sx - 4 * m} ${sy + 8} C ${sx - 14 * m} ${sy + 18}, ${sx - 19 * m} ${sy + 30}, ${sx - 18 * m} ${sy + 38}`}
+                        stroke={IRON_LIGHT}
+                        strokeWidth={2.5}
+                        strokeLinecap="round"
+                        fill="none"
+                      />
+                      <Rect
+                        x={sx - 18 * m - 7}
+                        y={sy + 42}
+                        width={14}
+                        height={6}
+                        rx={3}
+                        fill={c.accent}
+                      />
+                      <Circle
+                        cx={sx - 18 * m}
+                        cy={sy + 56}
+                        r={10}
+                        fill={mix(IRON, '#ffffff', 0.87)}
+                        stroke={mix(c.text, '#ffffff', 0.65)}
+                        strokeWidth={1.2}
+                      />
+                      <Ellipse
+                        cx={sx - 18 * m - 4}
+                        cy={sy + 50.5}
+                        rx={2.4}
+                        ry={1.3}
+                        fill="#ffffff"
+                      />
+                      <Path
+                        d={`M ${sx - 18 * m - 4} ${sy + 52} Q ${sx - 18 * m} ${sy + 57} ${sx - 18 * m + 4} ${sy + 52}`}
+                        stroke={mix(c.text, '#ffffff', 0.6)}
+                        strokeWidth={1}
+                        fill="none"
+                      />
+                    </>,
+                  )}
+                </Animated.View>
+              );
+            })}
+
+            {tintLayers((color, key) => (
+              <>
+                <Defs>
+                  <RadialGradient id={key + 'depth'} cx="44%" cy="30%" r="76%">
+                    <Stop offset="0" stopColor={color} stopOpacity={0.16} />
+                    <Stop offset="1" stopColor={color} stopOpacity={0.5} />
+                  </RadialGradient>
+                  <RadialGradient id={key + 'tint'} cx="49%" cy="49%" r="51%">
+                    <Stop offset="0" stopColor={color} stopOpacity={0} />
+                    <Stop offset="0.86" stopColor={color} stopOpacity={0.06} />
+                    <Stop offset="0.94" stopColor={color} stopOpacity={0.86} />
+                    <Stop offset="1" stopColor={mix(color, IRON, 0.18)} stopOpacity={0.89} />
+                  </RadialGradient>
+                </Defs>
+                <Path d={SHELL} fill={'url(#' + key + 'depth)'} />
+                <Path d={SHELL} fill={'url(#' + key + 'tint)'} />
+                <Path
+                  d="M 89 215 Q 125 232 169 214 Q 150 230 106 225 Z"
+                  fill={color}
+                  opacity={0.33}
+                />
+              </>
+            ))}
+
             <View style={layer}>
               {svg(
                 <>
                   <Defs>
-                    <LinearGradient id={`${id}iron`} x1="0" y1="0" x2="85%" y2="100%">
-                      <Stop offset="0" stopColor="#6b7385" />
-                      <Stop offset="0.19" stopColor={mix(IRON_LIGHT, '#ffffff', 0.48)} />
-                      <Stop offset="0.36" stopColor={c.bg} />
-                      <Stop offset="0.76" stopColor="#3a404d" />
-                      <Stop offset="1" stopColor="#1d2129" />
+                    <LinearGradient id={id + 'rim'} x1="0%" y1="0%" x2="100%" y2="90%">
+                      <Stop offset="0" stopColor={glassLight} stopOpacity={0.98} />
+                      <Stop offset="0.46" stopColor={glassLight} stopOpacity={0.16} />
+                      <Stop offset="0.75" stopColor={IRON} stopOpacity={0.18} />
+                      <Stop offset="1" stopColor={glassLight} stopOpacity={0.85} />
+                    </LinearGradient>
+                    <RadialGradient id={id + 'spec'} cx="50%" cy="50%" r="50%">
+                      <Stop offset="0" stopColor={glassLight} stopOpacity={0.85} />
+                      <Stop offset="0.55" stopColor={glassLight} stopOpacity={0.42} />
+                      <Stop offset="1" stopColor={glassLight} stopOpacity={0} />
+                    </RadialGradient>
+                    <LinearGradient id={id + 'frost'} x1="0%" y1="0%" x2="80%" y2="100%">
+                      <Stop offset="0" stopColor={mix(c.bg, glassLight, 0.25)} stopOpacity={0.88} />
+                      <Stop offset="1" stopColor={c.bg} stopOpacity={0.72} />
                     </LinearGradient>
                   </Defs>
                   <Path
-                    d="M 85 118 L 83 64 C 83 6, 177 6, 177 64 L 175 118"
-                    stroke={`url(#${id}iron)`}
-                    strokeWidth={17}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    fill="none"
-                  />
-                  <Path
-                    d="M 80 61 C 80 26 116 10 146 20"
-                    stroke="#ffffff"
-                    strokeOpacity={0.96}
-                    strokeWidth={2.8}
-                    strokeLinecap="round"
-                    fill="none"
-                  />
-                  <Path
-                    d="M 166 37 Q 173 45 174 57"
-                    stroke="#ffffff"
-                    strokeOpacity={0.32}
-                    strokeWidth={1.5}
-                    strokeLinecap="round"
-                    fill="none"
-                  />
-                </>,
-              )}
-            </View>
-
-            {/* Painted bell, cross-fading between phase colours. */}
-            <View style={layer}>{bell(under, 'under')}</View>
-            <Animated.View style={[layer, { opacity: v.fade }]}>{bell(paint, 'top')}</Animated.View>
-
-            {/* Shading, clock face and ring. */}
-            <View style={layer}>
-              {svg(
-                <>
-                  <Defs>
-                    <RadialGradient id={`${id}well`} cx="50%" cy="42%" r="56%">
-                      <Stop offset="0.76" stopColor={c.bg} />
-                      <Stop offset="1" stopColor={mix(c.bg, c.text, 0.14)} />
-                    </RadialGradient>
-                    <RadialGradient id={`${id}spec`} cx="50%" cy="50%" r="50%">
-                      <Stop offset="0" stopColor="#ffffff" stopOpacity={0.72} />
-                      <Stop offset="1" stopColor="#ffffff" stopOpacity={0} />
-                    </RadialGradient>
-                  </Defs>
-                  <Ellipse cx={85} cy={116} rx={11} ry={4.5} fill="#000000" opacity={0.2} />
-                  <Ellipse cx={175} cy={116} rx={11} ry={4.5} fill="#000000" opacity={0.2} />
-                  <Path
-                    d="M 54 147 C 53 116 74 85 105 75 C 82 88 65 111 64 131 Q 60 156 54 166 Z"
-                    fill={`url(#${id}spec)`}
-                  />
-                  <Path
-                    d="M 53 147 A 78 78 0 0 1 94 81"
-                    stroke="#ffffff"
-                    strokeOpacity={0.38}
+                    d={SHELL}
+                    fill={glassLight}
+                    fillOpacity={0.035}
+                    stroke={IRON}
+                    strokeOpacity={0.62}
                     strokeWidth={1.6}
+                  />
+                  <Path
+                    d={SHELL}
+                    transform="translate(130 150) scale(0.967) translate(-130 -150)"
+                    fill="none"
+                    stroke={'url(#' + id + 'rim)'}
+                    strokeWidth={4}
+                  />
+                  <Ellipse
+                    cx={79}
+                    cy={102}
+                    rx={28}
+                    ry={9}
+                    transform="rotate(-46 79 102)"
+                    fill={'url(#' + id + 'spec)'}
+                  />
+                  <Path
+                    d="M 51 140 A 80 80 0 0 1 116 71 M 204 172 Q 199 193 183 205"
+                    stroke={glassLight}
+                    strokeOpacity={0.99}
+                    strokeWidth={2.2}
+                    strokeLinecap="round"
                     fill="none"
                   />
                   <Path
-                    d="M 63 124 Q 71 101 86 90 L 93 94 Q 78 106 69 126 Q 66 129 63 124 Z M 89 88 Q 105 75 128 73 Q 125 77 118 81 Q 105 85 96 92 Z"
-                    fill="#ffffff"
-                    opacity={0.9}
+                    d="M 161 222 Q 189 207 204 178 Q 194 211 161 222 Z"
+                    fill={glassLight}
+                    opacity={0.96}
                   />
-                  <Ellipse cx={64} cy={133} rx={2} ry={3.1} fill="#ffffff" opacity={0.75} />
-                  <Circle cx={FACE.x} cy={FACE.y} r={FACE.r} fill={`url(#${id}well)`} />
-                  <Path
-                    d="M 86 177 A 44 44 0 0 1 165 151"
-                    stroke="#000000"
-                    strokeOpacity={0.16}
-                    strokeWidth={2}
-                    fill="none"
-                  />
-                  <Path
-                    d="M 98 166 C 104 149 127 139 145 149 Q 115 145 98 166 Z"
-                    fill="#ffffff"
-                    opacity={0.42}
+                  <Circle
+                    cx={FACE.x}
+                    cy={FACE.y}
+                    r={FACE.r}
+                    fill={'url(#' + id + 'frost)'}
+                    stroke={glassLight}
+                    strokeOpacity={0.86}
+                    strokeWidth={1.35}
                   />
                   {Array.from({ length: 60 }, (_, i) => {
                     const r = FACE.r - 13,
@@ -741,69 +825,6 @@ export function KettlebellClock({
                 </>,
               )}
             </Animated.View>
-
-            {/* Arms with gloves, rotating at the shoulders. */}
-            {(['l', 'r'] as const).map((side) => {
-              const [sx, sy] = SHOULDER[side],
-                m = side === 'l' ? 1 : -1;
-              return (
-                <Animated.View
-                  key={side}
-                  style={[
-                    layer,
-                    {
-                      transform: [{ rotate: deg(side === 'l' ? v.armL : v.armR) }],
-                      transformOrigin: px(sx, sy),
-                    },
-                  ]}
-                >
-                  {svg(
-                    <>
-                      <Path
-                        d={`M ${sx} ${sy} C ${sx - 14 * m} ${sy + 14}, ${sx - 22 * m} ${sy + 32}, ${sx - 18 * m} ${sy + 48}`}
-                        {...limb}
-                      />
-                      <Path
-                        d={`M ${sx - 4 * m} ${sy + 8} C ${sx - 14 * m} ${sy + 18}, ${sx - 19 * m} ${sy + 30}, ${sx - 18 * m} ${sy + 38}`}
-                        stroke={IRON_LIGHT}
-                        strokeWidth={2.5}
-                        strokeLinecap="round"
-                        fill="none"
-                      />
-                      <Rect
-                        x={sx - 18 * m - 7}
-                        y={sy + 42}
-                        width={14}
-                        height={6}
-                        rx={3}
-                        fill={c.accent}
-                      />
-                      <Circle
-                        cx={sx - 18 * m}
-                        cy={sy + 56}
-                        r={10}
-                        fill={mix(IRON, '#ffffff', 0.87)}
-                        stroke={mix(c.text, '#ffffff', 0.65)}
-                        strokeWidth={1.2}
-                      />
-                      <Ellipse
-                        cx={sx - 18 * m - 4}
-                        cy={sy + 50.5}
-                        rx={2.4}
-                        ry={1.3}
-                        fill="#ffffff"
-                      />
-                      <Path
-                        d={`M ${sx - 18 * m - 4} ${sy + 52} Q ${sx - 18 * m} ${sy + 57} ${sx - 18 * m + 4} ${sy + 52}`}
-                        stroke={mix(c.text, '#ffffff', 0.6)}
-                        strokeWidth={1}
-                        fill="none"
-                      />
-                    </>,
-                  )}
-                </Animated.View>
-              );
-            })}
 
             {/* Time readout, kept inside the inner edge of the ring. */}
             {time !== undefined && (
@@ -959,7 +980,7 @@ function Mouth({ expression }: { expression: Expression }) {
 const s = StyleSheet.create({
   wrap: { alignSelf: 'center', alignItems: 'center' },
   box: { alignSelf: 'center' },
-  readout: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
+  readout: { zIndex: 1, position: 'absolute', alignItems: 'center', justifyContent: 'center' },
   time: { color: c.text, fontFamily: font.heading, textAlign: 'center' },
   caption: {
     marginTop: 2,
