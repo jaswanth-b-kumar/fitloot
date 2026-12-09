@@ -1,11 +1,12 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { errorMessage, listWorkouts } from '@/data/workouts';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { errorMessage, listWorkouts, saveWorkout } from '@/data/workouts';
 import { font, palette as c, radius, size, space, timerSize } from '@/theme';
 import { phasesSeconds } from '@/timer/phases';
 import { clock } from '@/timer/total';
 import { workoutPhases } from '@/workout/phases';
+import { pickWorkoutSheet, shareTemplate } from '@/workout/sheetFile';
 import type { Workout } from '@/workout/types';
 import { Icon } from './Icon';
 import { StartButton } from './StartButton';
@@ -22,6 +23,52 @@ const create = () => router.push({ pathname: '/workout/[id]', params: { id: 'new
 export function WorkoutList() {
   const [workouts, setWorkouts] = useState<Workout[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string; details: string[] } | null>(
+    null,
+  );
+  const reload = () => listWorkouts().then(setWorkouts, (e) => setError(errorMessage(e)));
+
+  async function importSheet() {
+    setNotice(null);
+    setBusy(true);
+    try {
+      const result = await pickWorkoutSheet();
+      if (!result) return;
+      for (const workout of result.workouts) await saveWorkout(workout);
+      const n = result.workouts.length;
+      setNotice(
+        n
+          ? {
+              ok: true,
+              text: `Imported ${n} ${n === 1 ? 'workout' : 'workouts'}${result.problems.length ? ` · ${result.problems.length} ${result.problems.length === 1 ? 'note' : 'notes'}` : ''}`,
+              details: result.problems,
+            }
+          : {
+              ok: false,
+              text: 'No workouts found. Check the file has a Block column, or start from the template.',
+              details: result.problems,
+            },
+      );
+      await reload();
+    } catch (e) {
+      setNotice({ ok: false, text: `Couldn't import: ${errorMessage(e)}`, details: [] });
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function template() {
+    try {
+      await shareTemplate();
+    } catch (e) {
+      setNotice({
+        ok: false,
+        text: `Couldn't create the template: ${errorMessage(e)}`,
+        details: [],
+      });
+    }
+  }
+
   useFocusEffect(
     useCallback(() => {
       let live = true;
@@ -45,20 +92,65 @@ export function WorkoutList() {
   return (
     <View style={s.list}>
       {/* Building workouts is the app's main job, so creating one leads the screen. */}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="New workout"
-        onPress={create}
-        style={({ pressed }) => [s.create, pressed && s.pressed]}
-      >
-        <View style={s.createIcon}>
-          <Icon name="plus" color={c.bg} size={22} />
-        </View>
-        <View style={s.createText}>
-          <Text style={s.createTitle}>New workout</Text>
-          <Text style={s.createHint}>Warm-up, intervals, strength sets and a cool-down</Text>
-        </View>
+      <View style={s.actions}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Add workout"
+          onPress={create}
+          style={({ pressed }) => [s.action, pressed && s.pressed]}
+        >
+          <View style={[s.actionIcon, s.primaryIcon]}>
+            <Icon name="plus" color={c.bg} size={20} />
+          </View>
+          <Text style={s.actionTitle}>Add workout</Text>
+          <Text style={s.actionHint}>Build it block by block</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Import workouts from Excel or CSV"
+          accessibilityState={{ busy, disabled: busy }}
+          disabled={busy}
+          onPress={importSheet}
+          style={({ pressed }) => [s.action, pressed && s.pressed]}
+        >
+          <View style={s.actionIcon}>
+            {busy ? (
+              <ActivityIndicator color={c.accent} />
+            ) : (
+              <Icon name="up" color={c.accent} size={20} />
+            )}
+          </View>
+          <Text style={s.actionTitle}>Import</Text>
+          <Text style={s.actionHint}>From Excel or CSV</Text>
+        </Pressable>
+      </View>
+      <Pressable accessibilityRole="link" onPress={template} hitSlop={8} style={s.templateLink}>
+        <Icon name="down" color={c.accent} size={14} />
+        <Text style={s.templateText}>Get the Excel template</Text>
       </Pressable>
+      {notice && (
+        <View accessibilityRole="alert" style={[s.notice, !notice.ok && s.noticeError]}>
+          <View style={s.noticeHead}>
+            <Icon
+              name={notice.ok ? 'check' : 'close'}
+              color={notice.ok ? c.accent : c.danger}
+              size={16}
+            />
+            <Text style={s.noticeText}>{notice.text}</Text>
+            <Pressable accessibilityLabel="Dismiss" hitSlop={10} onPress={() => setNotice(null)}>
+              <Icon name="close" color={c.textMuted} size={14} />
+            </Pressable>
+          </View>
+          {notice.details.slice(0, 5).map((d) => (
+            <Text key={d} style={s.noticeDetail}>
+              • {d}
+            </Text>
+          ))}
+          {notice.details.length > 5 && (
+            <Text style={s.noticeDetail}>…and {notice.details.length - 5} more</Text>
+          )}
+        </View>
+      )}
       {error && (
         <Text accessibilityRole="alert" style={s.error}>
           {error}
@@ -102,27 +194,53 @@ export function WorkoutList() {
 
 const s = StyleSheet.create({
   list: { gap: space.md },
-  create: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
+  actions: { flexDirection: 'row', gap: space.md },
+  action: {
+    flex: 1,
+    gap: 2,
     padding: space.md,
     borderRadius: timerSize.card,
     backgroundColor: c.bg,
     boxShadow: c.raised,
   },
-  pressed: { backgroundColor: c.surface, boxShadow: c.inset },
-  createIcon: {
-    width: timerSize.small,
-    height: timerSize.small,
+  actionIcon: {
+    width: timerSize.small - 4,
+    height: timerSize.small - 4,
+    marginBottom: space.sm,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: c.accent,
+    backgroundColor: c.surface,
+    boxShadow: c.inset,
   },
-  createText: { flex: 1, gap: 2 },
-  createTitle: { fontFamily: font.heading, fontSize: 22, color: c.text },
-  createHint: { fontFamily: font.semi, fontSize: size.caption, color: c.textMuted },
+  primaryIcon: { backgroundColor: c.accent, boxShadow: c.raised },
+  actionTitle: { fontFamily: font.heading, fontSize: 20, color: c.text },
+  actionHint: { fontFamily: font.semi, fontSize: size.caption, color: c.textMuted },
+  templateLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    alignSelf: 'center',
+    marginTop: -space.xs,
+  },
+  templateText: { fontFamily: font.bold, fontSize: size.caption, color: c.accent },
+  notice: {
+    gap: 4,
+    padding: space.md,
+    borderRadius: 18,
+    backgroundColor: c.surface,
+    boxShadow: c.inset,
+  },
+  noticeError: { borderWidth: 1, borderColor: c.danger },
+  noticeHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  noticeText: { flex: 1, fontFamily: font.bold, fontSize: size.tab, color: c.text },
+  noticeDetail: {
+    fontFamily: font.semi,
+    fontSize: size.caption,
+    color: c.textMuted,
+    lineHeight: 17,
+  },
+  pressed: { backgroundColor: c.surface, boxShadow: c.inset },
   error: { fontFamily: font.semi, fontSize: size.tab, color: c.danger },
   section: {
     marginTop: space.xs,
