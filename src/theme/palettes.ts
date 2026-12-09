@@ -1,3 +1,5 @@
+export const glassLight = '#ffffff';
+
 export type Palette = Record<
   | 'bg'
   | 'surface'
