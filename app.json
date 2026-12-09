@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "fitloop",
-    "slug": "fitloop",
+    "name": "fitloot",
+    "slug": "fitloot",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "fitloop",
+    "scheme": "fitloot",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#000000",
     "ios": {

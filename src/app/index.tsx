@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 export default function HomeScreen() {
   return (
     <View style={styles.screen}>
-      <Text style={styles.title}>fitloop</Text>
+      <Text style={styles.title}>fitloot</Text>
     </View>
   );
 }

@@ -1,6 +1,6 @@
-# fitloop
+# fitloot
 
-fitloop is a workout timer app in development for Android, iOS, and the web.
+fitloot is a workout timer app in development for Android, iOS, and the web.
 
 Install dependencies with `npm install`, then run `npm start` to open the Expo development server.
 
