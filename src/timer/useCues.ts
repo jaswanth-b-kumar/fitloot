@@ -51,6 +51,7 @@ export function useCues({ index, kind, second, done, paused, settings, ready }: 
     }).catch(() => undefined);
   }, []);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/immutability -- volume is a writable native AudioPlayer property.
     tick.volume = 0.35;
   }, [tick]);
 

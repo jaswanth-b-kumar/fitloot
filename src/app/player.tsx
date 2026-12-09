@@ -33,38 +33,54 @@ const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 export default function Player() {
   const p = useLocalSearchParams();
   const workoutId = typeof p.workout === 'string' ? p.workout : null;
-  const [loaded, setLoaded] = useState<{ title: string; phases: Phase[] } | null>(null);
+  if (workoutId) return <SavedPlayer key={workoutId} workoutId={workoutId} />;
+
+  const activity = isActivity(p.activity) ? p.activity : 'HIIT';
+  const base = configFor(activity);
+  const loaded = {
+    title: activity,
+    phases: intervalPhases(
+      {
+        work: numberParam(p.work, base.work, 5),
+        rest: numberParam(p.rest, base.rest, 0),
+        rounds: numberParam(p.rounds, base.rounds, 1, 99),
+        warmupSeconds: numberParam(p.warmupSeconds, base.warmupSeconds, 1),
+        warmup: p.warmup === undefined ? base.warmup : String(p.warmup) === 'true',
+        finalRest: String(p.finalRest) === 'true',
+      },
+      activities[activity].action,
+    ),
+  };
+  return <PlayerContent loaded={loaded} />;
+}
+
+type Session = { title: string; phases: Phase[] };
+
+function SavedPlayer({ workoutId }: { workoutId: string }) {
+  const [loaded, setLoaded] = useState<Session | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (workoutId) {
-      getWorkout(workoutId).then(
-        (w) =>
-          w
-            ? setLoaded({ title: w.name, phases: workoutPhases(w) })
-            : setError('This workout no longer exists.'),
-        (e) => setError(errorMessage(e)),
-      );
-      return;
-    }
-    const activity = isActivity(p.activity) ? p.activity : 'HIIT';
-    const base = configFor(activity);
-    setLoaded({
-      title: activity,
-      phases: intervalPhases(
-        {
-          work: numberParam(p.work, base.work, 5),
-          rest: numberParam(p.rest, base.rest, 0),
-          rounds: numberParam(p.rounds, base.rounds, 1, 99),
-          warmupSeconds: numberParam(p.warmupSeconds, base.warmupSeconds, 1),
-          warmup: p.warmup === undefined ? base.warmup : String(p.warmup) === 'true',
-          finalRest: String(p.finalRest) === 'true',
-        },
-        activities[activity].action,
-      ),
-    });
-  }, [workoutId, p.activity, p.work, p.rest, p.rounds, p.warmupSeconds, p.warmup, p.finalRest]);
+    let active = true;
+    getWorkout(workoutId).then(
+      (workout) => {
+        if (!active) return;
+        if (workout) setLoaded({ title: workout.name, phases: workoutPhases(workout) });
+        else setError('This workout no longer exists.');
+      },
+      (e) => {
+        if (active) setError(errorMessage(e));
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [workoutId]);
 
+  return <PlayerContent loaded={loaded} error={error} />;
+}
+
+function PlayerContent({ loaded, error }: { loaded: Session | null; error?: string | null }) {
   if (error || (loaded && loaded.phases.length === 0))
     return (
       <SafeAreaView style={s.center}>

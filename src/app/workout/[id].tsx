@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Keyboard,
   Pressable,
@@ -34,7 +34,7 @@ export default function WorkoutBuilder() {
   const [open, setOpen] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   // A new workout is saved only once the user changes something, so backing out leaves nothing behind.
-  const edited = useRef(false);
+  const [edited, setEdited] = useState(false);
   const { width } = useWindowDimensions();
 
   useEffect(() => {
@@ -42,8 +42,10 @@ export default function WorkoutBuilder() {
     (id === 'new' ? Promise.resolve(newWorkout()) : getWorkout(id)).then(
       (found) => {
         if (!live) return;
-        if (found) setWorkout(found);
-        else setError('This workout no longer exists.');
+        if (found) {
+          setEdited(false);
+          setWorkout(found);
+        } else setError('This workout no longer exists.');
       },
       (e) => {
         if (live) setError(errorMessage(e));
@@ -55,11 +57,11 @@ export default function WorkoutBuilder() {
   }, [id]);
 
   useEffect(() => {
-    if (workout && edited.current) saveWorkout(workout).catch((e) => setError(errorMessage(e)));
-  }, [workout]);
+    if (workout && edited) saveWorkout(workout).catch((e) => setError(errorMessage(e)));
+  }, [workout, edited]);
 
   function change(update: (current: Workout) => Workout) {
-    edited.current = true;
+    setEdited(true);
     setConfirming(false);
     setWorkout((current) => current && update(current));
   }
@@ -181,7 +183,7 @@ export default function WorkoutBuilder() {
                   ))}
                 </View>
               </View>
-              {id !== 'new' || edited.current ? (
+              {id !== 'new' || edited ? (
                 <Pressable
                   accessibilityRole="button"
                   onPress={remove}

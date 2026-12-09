@@ -151,7 +151,7 @@ export function KettlebellClock({
     phaseSeconds,
     paused,
     reduceMotion,
-    at: Date.now(),
+    at: 0,
     pulse: 0,
     wobble: 0,
     fade: 1,
@@ -166,7 +166,10 @@ export function KettlebellClock({
       paused,
       reduceMotion,
       remaining,
-      at: remaining !== prev.remaining || paused !== prev.paused ? Date.now() : prev.at,
+      at:
+        prev.at === 0 || remaining !== prev.remaining || paused !== prev.paused
+          ? Date.now()
+          : prev.at,
     };
   });
   // 3-2-1: a punch on each of the last three seconds.

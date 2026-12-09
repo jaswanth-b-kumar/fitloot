@@ -1,5 +1,6 @@
 // Synthesises the player's cue sounds as 16-bit mono WAVs: `node scripts/generate-sounds.mjs`.
 // Generated rather than downloaded, so there are no licences to track and they can be retuned here.
+import { Buffer } from 'node:buffer';
 import { writeFileSync } from 'node:fs';
 
 const RATE = 44100;
