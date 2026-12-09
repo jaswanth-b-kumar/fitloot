@@ -12,8 +12,10 @@ const paths = {
   list: 'M5 7 H19 M5 12 H19 M5 17 H13',
   pause: 'M9 5 V19 M15 5 V19',
   skip: 'M6 6 L13 12 L6 18 M13 6 L20 12 L13 18',
+  previous: 'M18 6 L11 12 L18 18 M11 6 L4 12 L11 18',
   restart: 'M5 12 A7 7 0 1 0 7.1 7 M5 4 V8.5 H9.5',
   check: 'M5 12.5 L10 17.5 L19 7',
+  edit: 'M4 20 H8 L18.5 9.5 L14.5 5.5 L4 16 Z M12.5 7.5 L16.5 11.5',
 } as const;
 export type IconName = keyof typeof paths;
 

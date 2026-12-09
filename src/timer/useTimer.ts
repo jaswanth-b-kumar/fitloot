@@ -1,22 +1,23 @@
 import { useState } from 'react';
-import { presets, type Preset } from './presets';
+import { activities, configFor, type Activity } from './presets';
 import type { TimerConfig } from './types';
 
+/** Quick-timer state: the chosen activity and interval option, or custom once a value is edited. */
 export function useTimer() {
-  const [config, setConfig] = useState<TimerConfig>(presets.Tabata);
-  const [preset, setPreset] = useState<Preset>('Tabata');
-  const [custom, setCustom] = useState(false);
+  const [activity, setActivity] = useState<Activity>('HIIT');
+  const [option, setOption] = useState<number | null>(0);
+  const [config, setConfig] = useState<TimerConfig>(() => configFor('HIIT'));
 
-  function select(name: Preset, variant?: Pick<TimerConfig, 'work' | 'rest'>) {
-    setPreset(name);
-    setCustom(false);
-    setConfig({ ...presets[name], ...variant });
+  function select(next: Activity, nextOption = 0) {
+    setActivity(next);
+    setOption(nextOption);
+    setConfig(current => ({ ...configFor(next, nextOption), warmup: current.warmup, finalRest: current.finalRest }));
   }
 
   function edit(patch: Partial<TimerConfig>) {
     setConfig(current => ({ ...current, ...patch }));
-    setCustom(true);
+    if ('work' in patch || 'rest' in patch || 'rounds' in patch) setOption(null);
   }
 
-  return { config, preset, custom, select, edit };
+  return { config, activity, option, action: activities[activity].action, select, edit };
 }

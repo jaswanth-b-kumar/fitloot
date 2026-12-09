@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { Workout } from '@/workout/types';
+import { matchOption, migrateActivity } from '@/timer/presets';
+import type { Block, Workout } from '@/workout/types';
 
 // Versioned envelope so a later schema can migrate instead of guessing.
 const KEY = 'fitloot.workouts';
@@ -12,7 +13,14 @@ async function readAll(): Promise<Workout[]> {
   if (data.version !== VERSION || !Array.isArray(data.workouts)) {
     throw new Error('Saved workouts are in a format this version cannot read.');
   }
-  return data.workouts as Workout[];
+  return (data.workouts as Workout[]).map(w => ({ ...w, blocks: w.blocks.map(upgradeBlock) }));
+}
+
+/** Blocks saved before activities existed named Tabata/HIIT directly and had no option. */
+function upgradeBlock(block: Block): Block {
+  if (block.kind !== 'interval' || block.option !== undefined) return block;
+  const preset = migrateActivity(block.preset);
+  return { ...block, preset, option: preset ? matchOption(preset, block.timer) : null };
 }
 
 function writeAll(workouts: Workout[]) {
