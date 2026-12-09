@@ -2,7 +2,6 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
   Keyboard,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -14,12 +13,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActivityPicker, IntervalOptions } from '@/components/ActivityPicker';
 import { BottomFade } from '@/components/BottomFade';
 
-import { Icon } from '@/components/Icon';
 import { BELL_ASPECT, KettlebellClock } from '@/components/KettlebellClock';
 import { StartButton } from '@/components/StartButton';
 import { Stepper } from '@/components/Stepper';
+import { WorkoutList } from '@/components/WorkoutList';
 import { usePinnedActivities } from '@/data/pinned';
-import { font, palette as c, radius, size, space, timerSize } from '@/theme';
+import { font, palette as c, space, timerSize } from '@/theme';
 import { intervalPhases } from '@/timer/phases';
 import { clock, timerCaption, totalSeconds } from '@/timer/total';
 import { finalRestOf } from '@/timer/types';
@@ -34,6 +33,12 @@ import { useTimer } from '@/timer/useTimer';
  */
 export default function HomeScreen() {
   const { config, activity, option, action, select, edit } = useTimer();
+  // The app opens on the user's own workouts; the activity tabs are quick timers.
+  const [mine, setMine] = useState(true);
+  const pick: typeof select = (next, nextOption) => {
+    setMine(false);
+    select(next, nextOption);
+  };
   const { pinned } = usePinnedActivities();
   // Home always shows one of the top activities; if the current one is removed from the top, switch.
   useEffect(() => {
@@ -76,17 +81,17 @@ export default function HomeScreen() {
       <Text accessibilityRole="header" style={s.brand}>
         FitLoot
       </Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="My workouts"
-        hitSlop={8}
-        onPress={() => router.push('/workouts')}
-        style={({ pressed }) => [s.workouts, pressed && s.pressed]}
-      >
-        <Icon name="list" color={c.accent} size={18} />
-        <Text style={s.workoutsText}>Workouts</Text>
-      </Pressable>
     </View>
+  );
+  const picker = (
+    <ActivityPicker
+      activity={activity}
+      option={option}
+      onSelect={pick}
+      showOptions={false}
+      workouts={mine}
+      onWorkouts={() => setMine(true)}
+    />
   );
   const kettlebell = bell > 0 && (
     <KettlebellClock
@@ -140,6 +145,20 @@ export default function HomeScreen() {
     <StartButton label={`Start timer, total ${total}`} onPress={start} style={style} />
   );
 
+  if (mine)
+    return (
+      <SafeAreaView style={s.screen}>
+        <ScrollView
+          style={[s.frame, tablet && s.tabletFrame]}
+          contentContainerStyle={s.mineContent}
+        >
+          {header}
+          {picker}
+          <WorkoutList />
+        </ScrollView>
+      </SafeAreaView>
+    );
+
   if (split)
     return (
       <SafeAreaView style={s.screen}>
@@ -155,12 +174,7 @@ export default function HomeScreen() {
               keyboardShouldPersistTaps="handled"
               automaticallyAdjustKeyboardInsets
             >
-              <ActivityPicker
-                activity={activity}
-                option={option}
-                onSelect={select}
-                showOptions={false}
-              />
+              {picker}
               <IntervalOptions
                 activity={activity}
                 option={option}
@@ -187,12 +201,7 @@ export default function HomeScreen() {
           contentContainerStyle={s.content}
         >
           {header}
-          <ActivityPicker
-            activity={activity}
-            option={option}
-            onSelect={select}
-            showOptions={false}
-          />
+          {picker}
           <View style={s.heroRow}>
             <View style={[s.optionsColumn, tablet && s.optionsColumnTablet]}>
               <IntervalOptions
@@ -227,20 +236,9 @@ const s = StyleSheet.create({
     gap: space.md,
     paddingBottom: timerSize.start + 2 * space.md,
   },
+  mineContent: { padding: space.md, gap: space.lg },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   brand: { fontFamily: font.extraItalic, fontSize: timerSize.brand, color: c.text },
-  workouts: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.xs,
-    minHeight: timerSize.chip,
-    paddingHorizontal: space.md,
-    borderRadius: radius.pill,
-    backgroundColor: c.bg,
-    boxShadow: c.raised,
-  },
-  pressed: { backgroundColor: c.surface, boxShadow: c.inset },
-  workoutsText: { fontFamily: font.bold, fontSize: size.tab, color: c.accent },
   heroRow: { flex: 1, minHeight: timerSize.heroMin, flexDirection: 'row', gap: space.sm },
   optionsColumn: { width: timerSize.optionsColumn, justifyContent: 'center' },
   optionsColumnTablet: { width: timerSize.optionsColumnTablet },

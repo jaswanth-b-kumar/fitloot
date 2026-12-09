@@ -110,7 +110,7 @@ export default function WorkoutBuilder() {
       setError(errorMessage(e));
     }
   }
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/workouts'));
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   return (
     <SafeAreaView style={s.screen}>

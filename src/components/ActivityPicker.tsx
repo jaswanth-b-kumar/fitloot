@@ -17,12 +17,18 @@ export function ActivityPicker({
   option,
   onSelect,
   showOptions = true,
+  workouts = false,
+  onWorkouts,
 }: {
   activity: Activity | null;
   option: number | null;
   onSelect(activity: Activity, option: number): void;
   /** Off when the screen places <IntervalOptions> itself (e.g. beside the kettlebell). */
   showOptions?: boolean;
+  /** The user's own workouts are the selected tab (activity tabs then show unselected). */
+  workouts?: boolean;
+  /** Shows a leading "Workouts" tab, which isn't one of the pinned activities. */
+  onWorkouts?(): void;
 }) {
   const { pinned, full, pin, unpin } = usePinnedActivities();
   const [editing, setEditing] = useState(false);
@@ -35,8 +41,22 @@ export function ActivityPicker({
     <View style={s.group}>
       <View style={s.bar}>
         <View style={s.tabs}>
+          {onWorkouts && (
+            <Pressable
+              accessibilityRole="tab"
+              accessibilityLabel="My workouts"
+              accessibilityState={{ selected: workouts }}
+              onPress={() => {
+                setEditing(false);
+                onWorkouts();
+              }}
+              style={[s.tab, s.mine, workouts && s.on]}
+            >
+              <Text style={[s.tabText, workouts && s.textOn]}>Workouts</Text>
+            </Pressable>
+          )}
           {pinned.map((name) => {
-            const on = name === activity;
+            const on = !workouts && name === activity;
             return (
               <Pressable
                 key={name}
@@ -45,9 +65,7 @@ export function ActivityPicker({
                 onPress={() => choose(name)}
                 style={[s.tab, on && s.on]}
               >
-                <Text numberOfLines={1} style={[s.tabText, on && s.textOn]}>
-                  {name}
-                </Text>
+                <Text style={[s.tabText, on && s.textOn]}>{name}</Text>
               </Pressable>
             );
           })}
@@ -220,17 +238,22 @@ const s = StyleSheet.create({
     padding: space.xs,
   },
   tabs: { flex: 1, flexDirection: 'row', height: '100%' },
+  // The app's main destination gets a little more room.
+  mine: { paddingHorizontal: 8 },
+  // Tabs size to their label and share the leftover width, so no label gets cut off.
   tab: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 0,
+    flexBasis: 'auto',
     paddingHorizontal: 4,
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: radius.pill,
   },
-  tabText: { fontFamily: font.semi, fontSize: size.tab, color: c.textMuted },
+  tabText: { fontFamily: font.semi, fontSize: 13, color: c.textMuted },
   textOn: { fontFamily: font.bold, color: c.accent },
   edit: {
-    width: timerSize.target - 2 * space.xs,
+    width: 36,
     height: '100%',
     borderRadius: radius.pill,
     alignItems: 'center',
