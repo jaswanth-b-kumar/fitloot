@@ -1,4 +1,6 @@
 export const glassLight = '#ffffff';
+/** Sweat drops and the puddle they make. */
+export const water = '#7cc6ff';
 
 export type Palette = Record<
   | 'bg'

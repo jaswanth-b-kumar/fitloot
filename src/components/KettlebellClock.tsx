@@ -20,6 +20,16 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 import { glassLight } from '@/theme/palettes';
+import {
+  ARM_LEN,
+  createEffects,
+  LEG_LEN,
+  LimbPulse,
+  Puddle,
+  Sparkles,
+  Sweat,
+  useEffectValues,
+} from './BellEffects';
 import { mix } from '@/theme/color';
 import { font, palette as c } from '@/theme';
 import { phaseArcs } from '@/timer/arcs';
@@ -135,14 +145,13 @@ export function KettlebellClock({
     browL: new Animated.Value(0),
     browR: new Animated.Value(0),
     blink: new Animated.Value(1),
-    sweatY: new Animated.Value(0),
-    sweatO: new Animated.Value(0),
     ring: new Animated.Value(0),
     dotX: new Animated.Value(FACE.x),
     dotY: new Animated.Value(FACE.y - RING_R),
     fade: new Animated.Value(1),
     tilt: new Animated.ValueXY(),
   }));
+  const fx = useEffectValues();
 
   // Latest props for the loop.
   const live = useRef({
@@ -196,8 +205,8 @@ export function KettlebellClock({
       osc = 0,
       clock = 0,
       nextBlink = 2500,
-      blinkT = -1,
-      sweatT = 0;
+      blinkT = -1;
+    const effects = createEffects(fx);
     const s = {
       freq: 0,
       squat: 0,
@@ -252,7 +261,7 @@ export function KettlebellClock({
       if (p.mode === 'prepare')
         Object.assign(t, { freq: 0.45, pump: 70, armBase: 75, armSwing: 0, brow: 0, float: 0.6 });
       if (p.mode === 'rest')
-        Object.assign(t, { armBase: -28, armSwing: 0, breath: 1, brow: -4, float: 0 });
+        Object.assign(t, { armBase: 6, armSwing: 0, breath: 1, brow: -4, float: 0 });
       if (p.mode === 'done')
         Object.assign(t, { armBase: 150, armSwing: 10, jump: 1, brow: -14, float: 0 });
       if (p.paused || still)
@@ -315,11 +324,6 @@ export function KettlebellClock({
         if (blinkT > 0.15) blinkT = -1;
       }
 
-      // Sweat drop rolls down the forehead on a loop while it is working hard.
-      sweatT = (sweatT + dt / 1.1) % 1;
-      v.sweatY.setValue(sweatT * 20 * k);
-      v.sweatO.setValue(s.sweat * (1 - sweatT));
-
       // Ring: exact time left, eased only when it jumps (new phase refills smoothly).
       const left =
         p.remaining === null
@@ -334,6 +338,18 @@ export function KettlebellClock({
       v.dotX.setValue(FACE.x + RING_R * Math.sin(a));
       v.dotY.setValue(FACE.y - RING_R * Math.cos(a));
 
+      effects({
+        dt,
+        clock,
+        mode: p.mode,
+        progress: 1 - target,
+        final: p.final,
+        active: !p.paused,
+        still,
+        bodyY: 72 * 0.22 * squat - float - hop,
+        breath: s.breath ? breath / s.breath : 0,
+      });
+
       // Colour cross-fade.
       if (p.fade < 1) {
         p.fade = Math.min(1, p.fade + dt / 0.35);
@@ -344,7 +360,7 @@ export function KettlebellClock({
     };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
-  }, [v, k]);
+  }, [v, k, fx]);
 
   // Drag to tilt in 3D; tap to clank.
   const [pan] = useState(() =>
@@ -449,6 +465,8 @@ export function KettlebellClock({
             ))}
           </Animated.View>
 
+          <Puddle v={fx} size={size} />
+
           {/* Legs and sneakers: planted on the floor, compressing for squats. */}
           {(
             [
@@ -490,6 +508,15 @@ export function KettlebellClock({
                     strokeWidth={3}
                     strokeLinecap="round"
                     fill="none"
+                  />
+                  <LimbPulse
+                    v={fx}
+                    length={LEG_LEN}
+                    d={
+                      side === 'l'
+                        ? 'M 96 282 C 92 262, 102 244, 106 218'
+                        : 'M 164 282 C 168 262, 158 244, 154 218'
+                    }
                   />
                   <Path
                     d={
@@ -589,6 +616,11 @@ export function KettlebellClock({
                         strokeLinecap="round"
                         fill="none"
                       />
+                      <LimbPulse
+                        v={fx}
+                        length={ARM_LEN}
+                        d={`M ${sx - 18 * m} ${sy + 46} C ${sx - 22 * m} ${sy + 32}, ${sx - 14 * m} ${sy + 14}, ${sx} ${sy}`}
+                      />
                       <Rect
                         x={sx - 18 * m - 7}
                         y={sy + 42}
@@ -620,9 +652,40 @@ export function KettlebellClock({
                       />
                     </>,
                   )}
+                  <Animated.View
+                    style={[
+                      layer,
+                      {
+                        transform: [{ scale: fx.bicep }],
+                        transformOrigin: px(sx - 9 * m, sy + 13),
+                      },
+                    ]}
+                  >
+                    {svg(
+                      <>
+                        <Ellipse
+                          cx={sx - 11 * m}
+                          cy={sy + 13}
+                          rx={7}
+                          ry={5}
+                          transform={`rotate(${-58 * m} ${sx - 11 * m} ${sy + 13})`}
+                          fill={IRON}
+                        />
+                        <Ellipse
+                          cx={sx - 12.5 * m}
+                          cy={sy + 11}
+                          rx={3}
+                          ry={1.4}
+                          transform={`rotate(${-58 * m} ${sx - 12.5 * m} ${sy + 11})`}
+                          fill={IRON_LIGHT}
+                        />
+                      </>,
+                    )}
+                  </Animated.View>
                 </Animated.View>
               );
             })}
+            <Sparkles v={fx} size={size} />
 
             {tintLayers((color, key) => (
               <>
@@ -810,21 +873,6 @@ export function KettlebellClock({
               {svg(<Eyes expression={expression} paint={paint} />)}
             </Animated.View>
             <View style={layer}>{svg(<Mouth expression={expression} />)}</View>
-            <Animated.View
-              style={[layer, { opacity: v.sweatO, transform: [{ translateY: v.sweatY }] }]}
-            >
-              {svg(
-                <>
-                  <Path
-                    d="M 182 84 Q 176 94 182 98 Q 188 94 182 84 Z"
-                    fill="#7cc6ff"
-                    stroke="#ffffff"
-                    strokeWidth={1}
-                  />
-                  <Circle cx={180.5} cy={94} r={1.2} fill="#ffffff" />
-                </>,
-              )}
-            </Animated.View>
 
             {/* Time readout, kept inside the inner edge of the ring. */}
             {time !== undefined && (
@@ -852,6 +900,7 @@ export function KettlebellClock({
               </View>
             )}
           </Animated.View>
+          <Sweat v={fx} size={size} />
         </Animated.View>
       </Pressable>
       {caption ? (
