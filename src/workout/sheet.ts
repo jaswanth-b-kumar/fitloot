@@ -49,7 +49,7 @@ const ALIASES: Record<string, Column> = {
   restbetweensets: 'Set rest',
 };
 
-const MAX_ROWS = 1000;
+export const MAX_ROWS = 1000;
 const MAX = { seconds: 5999, rounds: 99, sets: 99, reps: 999 };
 
 const activityByKey = new Map<string, Activity>(activityNames.map((a) => [key(a), a]));
@@ -126,7 +126,14 @@ export function rowsToWorkouts(rows: Row[], fallback: string): SheetImport {
     }
     if (row.size === 0) return;
     if (row.get('Workout')) current = row.get('Workout')!;
-    const where = `${current}, row ${i + 2}`;
+    // SheetJS skips blank rows, so take the real row from its hidden zero-based __rowNum__.
+    const rowNum = (raw as { __rowNum__?: unknown }).__rowNum__;
+    const where = `${current}, row ${typeof rowNum === 'number' ? rowNum + 1 : i + 2}`;
+    const fit = (c: Column, n: number, min: number, max: number) => {
+      const v = clamp(n, min, max);
+      if (v !== n) problems.push(`${where}: ${c} "${row.get(c)}" is out of range, used ${v}`);
+      return v;
+    };
     const blockText = row.get('Block') ?? '';
     const type = kindOf(blockText) ?? (blockText ? null : kindOf(row.get('Name') ?? ''));
     if (!type) {
@@ -139,13 +146,13 @@ export function rowsToWorkouts(rows: Row[], fallback: string): SheetImport {
       const t = row.has(c) ? parseSeconds(row.get(c)) : null;
       if (row.has(c) && t === null)
         problems.push(`${where}: couldn't read ${c} "${row.get(c)}", used the default`);
-      return t === null ? null : clamp(t, min, MAX.seconds);
+      return t === null ? null : fit(c, t, min, MAX.seconds);
     };
     const count = (c: Column, max: number) => {
       const n = row.has(c) ? parseCount(row.get(c)) : null;
       if (row.has(c) && n === null)
         problems.push(`${where}: couldn't read ${c} "${row.get(c)}", used the default`);
-      return n === null ? null : clamp(n, 1, max);
+      return n === null ? null : fit(c, n, 1, max);
     };
     const id = randomUUID();
     let block: Block;

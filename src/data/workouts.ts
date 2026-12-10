@@ -54,6 +54,14 @@ export function saveWorkout(workout: Workout) {
   });
 }
 
+/** Adds several new workouts in one write, so an import saves all of them or none. */
+export function addWorkouts(workouts: Workout[]) {
+  return serial(async () => {
+    const now = Date.now();
+    await writeAll([...(await readAll()), ...workouts.map((w) => ({ ...w, updatedAt: now }))]);
+  });
+}
+
 export function removeWorkout(id: string) {
   return serial(async () => writeAll((await readAll()).filter((workout) => workout.id !== id)));
 }

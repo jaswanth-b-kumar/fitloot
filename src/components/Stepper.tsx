@@ -77,6 +77,7 @@ function Key({
     return true;
   };
   function start() {
+    stop();
     press(1);
     repeated.current = false;
     let gap = FIRST;

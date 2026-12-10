@@ -2,7 +2,14 @@ import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
-import { rowsToWorkouts, TEMPLATE_HELP, TEMPLATE_ROWS, type Row, type SheetImport } from './sheet';
+import {
+  MAX_ROWS,
+  rowsToWorkouts,
+  TEMPLATE_HELP,
+  TEMPLATE_ROWS,
+  type Row,
+  type SheetImport,
+} from './sheet';
 
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const TYPES = [
@@ -15,6 +22,8 @@ const TYPES = [
 const TEMPLATE = 'fitloot-workouts.xlsx';
 /** Bigger files are almost certainly not a workout plan. */
 const MAX_BYTES = 5 * 1024 * 1024;
+/** The template has 10 columns; anything past this is not workout data. */
+const MAX_COLUMNS = 40;
 
 /** SheetJS is large, so it loads only when someone imports or asks for the template. */
 const sheetjs = () => import('xlsx');
@@ -38,7 +47,16 @@ export async function pickWorkoutSheet(): Promise<SheetImport | null> {
   const result: SheetImport = { workouts: [], problems: [] };
   const fileName = asset.name.replace(/\.[^.]+$/, '') || 'Imported workout';
   for (const sheetName of book.SheetNames) {
-    const rows = XLSX.utils.sheet_to_json<Row>(book.Sheets[sheetName], {
+    const sheet = book.Sheets[sheetName];
+    // One stray formatted cell far down can stretch the range to a million rows, and reading
+    // that freezes the phone. Read just past the row limit, so the parser can still say it cut.
+    if (sheet['!ref']) {
+      const range = XLSX.utils.decode_range(sheet['!ref']);
+      range.e.r = Math.min(range.e.r, range.s.r + MAX_ROWS + 1);
+      range.e.c = Math.min(range.e.c, range.s.c + MAX_COLUMNS - 1);
+      sheet['!ref'] = XLSX.utils.encode_range(range);
+    }
+    const rows = XLSX.utils.sheet_to_json<Row>(sheet, {
       defval: '',
       raw: false,
     });

@@ -1,7 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { errorMessage, listWorkouts, saveWorkout } from '@/data/workouts';
+import { addWorkouts, errorMessage, listWorkouts } from '@/data/workouts';
 import { font, radius, size, space, timerSize, makeStyles, usePalette } from '@/theme';
 import { phasesSeconds } from '@/timer/phases';
 import { clock } from '@/timer/total';
@@ -37,7 +37,7 @@ export function WorkoutList() {
     try {
       const result = await pickWorkoutSheet();
       if (!result) return;
-      for (const workout of result.workouts) await saveWorkout(workout);
+      await addWorkouts(result.workouts);
       const n = result.workouts.length;
       setNotice(
         n
